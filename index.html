@@ -1,0 +1,1588 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0e2230">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<title>Appli Suivi Film / Séries v30</title>
+<style>
+:root{--bg:#0e2230;--sf:#19384a;--tx:#eef4f1;--mu:#9fb7c4;--gold:#ffc857;--mint:#7fd6b0}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:1.15rem/1.45 "Segoe UI",system-ui,sans-serif}
+header{position:sticky;top:0;z-index:5;background:var(--bg);padding:1rem 2.5rem;display:flex;gap:.8rem;align-items:center}
+header b{font-size:1.5rem;margin-right:1.5rem}
+button,input{font:inherit;color:inherit}
+button{border:0;background:var(--sf);border-radius:.8rem;padding:.7rem 1.3rem;cursor:pointer}
+button:focus{outline:.22rem solid var(--gold);outline-offset:.15rem}
+.on{background:var(--mint);color:#08202a}
+main{padding:0 2.5rem 3rem}
+h1{font-size:2rem;margin:1rem 0}
+h2{font-size:1.4rem;margin:1.6rem 0 .6rem}
+small{color:var(--mu);font-weight:400}
+.row{display:flex;gap:1.1rem;overflow-x:auto;padding:.6rem .4rem 1rem;scrollbar-width:none}
+.row.wrap{flex-wrap:wrap}
+.card{flex:none;width:11.5rem;padding:0;background:none;text-align:left;border-radius:.7rem}
+.card img,.card i{display:block;width:100%;aspect-ratio:2/3;object-fit:cover;border-radius:.7rem;background:var(--sf)}
+.card span{display:block;font-size:.95rem;margin-top:.4rem;color:var(--mu)}
+.card:focus{transform:scale(1.05)}
+#modal{position:fixed;inset:0;background:#0e2230f2;display:flex;align-items:center;justify-content:center;z-index:9}
+#modal[hidden]{display:none}
+.box{display:flex;gap:2rem;max-width:62rem;padding:2rem}
+.pic img{width:15rem;border-radius:.7rem}
+.acts{display:flex;gap:.7rem;flex-wrap:wrap;margin-top:1.2rem}
+.keyrow{display:flex;gap:.8rem}
+input{flex:1;max-width:34rem;padding:.7rem 1rem;border-radius:.8rem;border:2px solid var(--sf);background:#0b1b26}
+input:focus{outline:.22rem solid var(--gold)}
+.pv{display:flex;gap:.7rem;flex-wrap:wrap;margin:1rem 0}
+.msg{color:var(--mu);max-width:48rem}
+.ok{color:var(--mint)}
+.pw{position:relative}
+.bd{position:absolute;top:.45rem;left:.45rem;display:flex;flex-direction:column;gap:.3rem}
+.card .bd img,.bd b{width:2.1rem;height:2.1rem;aspect-ratio:1;border-radius:.45rem;object-fit:cover;box-shadow:0 0 0 2px var(--bg)}
+.bd b{display:grid;place-items:center;background:var(--sf);font-size:1rem}
+.bd .v{outline:2px dashed var(--gold)}
+.bd em{font-style:normal;font-size:.75rem;background:var(--mint);color:#08202a;border-radius:.4rem;padding:.1rem .4rem;box-shadow:0 0 0 2px var(--bg)}
+.loupe{margin-left:auto;padding:.7rem .9rem;display:grid;place-items:center}
+#sr{position:fixed;inset:0;background:var(--bg);z-index:8;overflow-y:auto;padding:1rem 2.5rem 3rem}
+#sr[hidden]{display:none}
+.sbar{display:flex;gap:.8rem;position:sticky;top:0;background:var(--bg);padding:.5rem 0 1rem;z-index:2}
+#sq{max-width:48rem}
+.bd em.p{background:var(--gold)}
+.bd .o{opacity:.6;outline:2px dashed var(--mu)}
+.sb{display:inline-flex;align-items:center;gap:.6rem;background:var(--c);color:var(--t);font-weight:600;padding:.4rem 1.1rem .4rem .45rem;border:2px solid rgba(255,255,255,.2)}
+.sb img{width:2rem;height:2rem;border-radius:.4rem}
+.sb .ck{display:none;font-style:normal;font-weight:700}
+.sb.tick:not(.off) .ck{display:inline}
+.sb.off{opacity:.4;filter:grayscale(.8)}
+.sb.on2{box-shadow:0 0 0 3px var(--tx)}
+.card span.sn{margin-top:.05rem;font-size:.85rem;color:var(--gold)}
+.sns{display:flex;flex-wrap:wrap;gap:.4rem;margin:.4rem 0 .2rem}
+.sns span{background:var(--sf);border-radius:.5rem;padding:.15rem .6rem;font-size:.95rem}
+.stt{font-weight:700}.stt.fin{color:var(--mint)}.stt.cur{color:var(--gold)}
+.box{max-height:96vh;overflow-y:auto}
+.pb{position:absolute;left:0;right:0;bottom:0;height:.5rem;background:rgba(0,0,0,.6);display:none;border-radius:0 0 .7rem .7rem;overflow:hidden}
+.pb em{display:block;height:100%;width:0;font-style:normal}
+.se{display:flex;flex-wrap:wrap;gap:.4rem;align-items:center;margin:.35rem 0}
+.sbt{padding:.3rem .8rem;font-size:.95rem}
+.sbt.ok,.ep.ok{background:#2fd16b;color:#06210f}
+.ec{display:flex;flex-wrap:wrap;gap:.3rem;flex-basis:100%}
+.ep{padding:.2rem .55rem;min-width:2.2rem;font-size:.9rem;border-radius:.5rem}
+header{flex-wrap:wrap}
+header b{font-size:1.25rem;margin-right:1rem}
+.acts .on{background:#d9e8f0;color:#0b2230}
+.sbt.ok,.ep.ok{background:var(--pc,#ffd23f);color:var(--pt,#2a2000)}
+.stt.fin,.stt.cur{color:var(--tx)}
+.card span.sn{color:var(--mu)}
+.ask{background:var(--sf);border-radius:.8rem;padding:.6rem .9rem;margin:.5rem 0;display:flex;flex-wrap:wrap;gap:.5rem;align-items:center}
+.ask p{flex-basis:100%;margin:0}
+.box>div:last-child{min-width:0;flex:1}
+.srow{padding-bottom:.4rem}
+.scx{width:8.5rem}
+.scx.sel{outline:.2rem solid var(--tx);outline-offset:.1rem}
+.scx .pb em{background:var(--pc,#ffd23f)}
+.eph{display:flex;gap:.8rem;align-items:center;flex-wrap:wrap;margin:.6rem 0 .3rem}
+.epr{display:flex;gap:.8rem;align-items:center;width:100%;text-align:left;margin:.2rem 0;padding:.45rem .8rem;font-size:1rem}
+.epr .n{min-width:2rem;color:var(--mu)}
+.epr .t{flex:1}
+.epr .d{color:var(--mu);white-space:nowrap}
+.epr.ok{background:var(--pc,#ffd23f);color:var(--pt,#2a2000)}
+.epr.ok .n,.epr.ok .d{color:inherit}
+.epr:disabled{opacity:.45;cursor:default}
+.tms{display:flex;flex-wrap:wrap;gap:1rem;margin:.3rem 0}
+.tl{background:var(--sf);border-radius:.9rem;padding:.7rem 1.2rem;min-width:15rem}
+.tl small{display:block}
+.tl b{display:block;font-size:1.6rem}
+.tl span{color:var(--mu);font-size:.95rem}
+.srow{scrollbar-width:thin;scrollbar-color:var(--mu) transparent;padding-bottom:.7rem}
+.row img{-webkit-user-drag:none;user-select:none}
+.sw{position:relative;flex:none}
+.qk{position:absolute;top:.4rem;right:.4rem;padding:.2rem .5rem;border-radius:.5rem;font-weight:700;background:rgba(0,0,0,.7)}
+.qk.ok{background:var(--pc,#ffd23f);color:var(--pt,#2a2000)}
+#pop{position:fixed;inset:0;background:#000c;z-index:12;display:flex;align-items:center;justify-content:center}
+#pop[hidden]{display:none}
+.pbx{background:var(--sf);border-radius:1rem;padding:1.5rem 2rem;max-width:36rem;box-shadow:0 0 0 2px var(--gold)}
+.pbx p{margin:.2rem 0 .6rem}
+.pl{display:inline-flex;align-items:center;gap:.4rem;margin-left:.7rem;padding:.15rem .7rem;border-radius:.6rem;background:var(--sf);color:var(--tx);font-size:1rem;font-weight:600;text-decoration:none;vertical-align:middle}
+.pl img{width:1.5rem;height:1.5rem;border-radius:.3rem}
+.pl:hover,.pl:focus{outline:.2rem solid var(--gold)}
+input[type=date]{flex:none;width:11rem}
+.pv .msg{margin:0 .2rem}
+h2 small{font-size:.9rem}
+.tl{border-top:4px solid var(--sf)}
+.tl.t{border-top-color:var(--mint)}.tl.m{border-top-color:#E1AD01}.tl.s{border-top-color:#F28B82}
+.xbtn{font-size:1.4rem;line-height:1;padding:.45rem .8rem;border-radius:.6rem;background:var(--sf)}
+#modal .xbtn{position:fixed;top:1rem;right:1.2rem;z-index:2}
+#sr .xbtn{margin-left:auto}
+.rate{display:flex;align-items:center;gap:.8rem;margin-top:.8rem;flex-wrap:wrap}
+.rate input{flex:1;max-width:22rem;padding:0;border:0;background:none;accent-color:var(--gold)}
+.rate b{font-size:1.4rem;min-width:3rem}
+.rb{position:absolute;right:.4rem;bottom:.8rem;background:rgba(0,0,0,.72);padding:.05rem .45rem;border-radius:.5rem;font-size:.85rem;font-weight:700}
+.rb:empty{display:none}
+.sy{margin-left:auto;color:var(--mu);font-size:1.1rem}
+.loupe{margin-left:.6rem}
+button{border:.2rem solid transparent}
+.pill.on{border-color:var(--mint)}
+.pill.on:focus{outline-color:var(--mint)}
+.ftbar .pill{--k:var(--mint);--kt:#08202a;border:.2rem solid var(--k)}
+.ftbar .pill[data-ft=movie]{--k:#E1AD01;--kt:#2a2000}
+.ftbar .pill[data-ft=tv]{--k:#F28B82;--kt:#3a0b08}
+.ftbar .pill.on{background:var(--k);color:var(--kt)}
+.ftbar .pill:focus{outline-color:var(--k)}
+.sb{border:.2rem solid var(--c)}
+.sb:focus{outline-color:var(--rg,var(--c))}
+.sbt.ok,.ep.ok,.epr.ok,.qk.ok{border-color:var(--pc,#ffd23f)}
+.sbt.ok:focus,.ep.ok:focus,.epr.ok:focus,.qk.ok:focus{outline-color:var(--pc,#ffd23f)}
+.acts .on{border-color:#d9e8f0}
+.acts .on:focus{outline-color:#d9e8f0}
+.rbx{min-width:min(34rem,90vw);text-align:center}
+.rvv{font-size:3.4rem;font-weight:700;color:var(--gold);line-height:1;margin:.3rem 0}
+.rvv small{font-size:1.2rem;color:var(--mu);margin-left:.4rem;font-weight:400}
+.rs{position:relative;margin:1.2rem auto .4rem;width:100%}
+.rs input[type=range]{width:100%;max-width:none;-webkit-appearance:none;appearance:none;height:2.2rem;background:none;border:0;padding:0;margin:0;--p:50%}
+.rs input[type=range]::-webkit-slider-runnable-track{height:.6rem;border-radius:.3rem;background:linear-gradient(90deg,var(--gold) var(--p),#2a4a5e var(--p))}
+.rs input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:1.6rem;height:1.6rem;margin-top:-.5rem;border-radius:50%;background:var(--gold);border:.2rem solid #fff}
+.rs input[type=range]::-moz-range-track{height:.6rem;border-radius:.3rem;background:#2a4a5e}
+.rs input[type=range]::-moz-range-progress{height:.6rem;border-radius:.3rem;background:var(--gold)}
+.rs input[type=range]::-moz-range-thumb{width:1.2rem;height:1.2rem;border-radius:50%;background:var(--gold);border:.2rem solid #fff}
+.rs input[type=range]:focus{outline:none}
+.rs input[type=range]:focus::-webkit-slider-thumb{box-shadow:0 0 0 .3rem rgba(255,200,87,.45)}
+.tk{position:relative;height:1.3rem;margin:0 .8rem}
+.tk i{position:absolute;top:0;width:2px;height:.5rem;background:var(--mu);transform:translateX(-50%)}
+.tk i.b{width:4px;height:1.2rem;background:var(--tx)}
+.tn{position:relative;height:1.7rem;margin:.1rem .8rem 0}
+.tn span{position:absolute;transform:translateX(-50%);font-weight:700}
+ol.msg{padding-left:1.4rem;margin:.3rem 0}
+header{position:sticky}
+.hr{margin-left:auto;display:flex;align-items:center;gap:.4rem;border-left:2px solid var(--sf);padding-left:1rem}
+.hr .sy,.hr .loupe{margin-left:0}
+.gm{position:absolute;right:2.5rem;top:100%;background:var(--sf);border-radius:.8rem;padding:.4rem;display:flex;flex-direction:column;gap:.3rem;z-index:20;box-shadow:0 .5rem 1.5rem #0008}
+.gm[hidden]{display:none}
+.gm button{background:#0e2230;text-align:left;white-space:nowrap}
+h1 small{font-size:1rem;color:var(--mu);font-weight:400;margin-left:.6rem}
+button:hover{outline:.22rem solid var(--gold);outline-offset:.15rem}
+button:disabled:hover{outline:none}
+.card:hover{transform:scale(1.05)}
+.card:focus,.card:hover{outline-color:var(--ring,var(--gold))}
+.pill.on:hover{outline-color:var(--mint)}
+.ftbar .pill:hover{outline-color:var(--k)}
+.sb:hover{outline-color:var(--rg,var(--c))}
+.sbt.ok:hover,.ep.ok:hover,.epr.ok:hover,.qk.ok:hover{outline-color:var(--pc,#ffd23f)}
+.acts .on:hover{outline-color:#d9e8f0}
+[hidden]{display:none!important}
+select{font:inherit;color:inherit;background:var(--sf);border:.2rem solid var(--sf);border-radius:.8rem;padding:.5rem .8rem}
+select:hover,select:focus{outline:.22rem solid var(--gold);outline-offset:.15rem}
+.sel{align-items:center;gap:1.2rem}
+.sel label{display:flex;gap:.5rem;align-items:center;color:var(--mu)}
+.tl em{display:block;font-style:normal;color:var(--tx);margin-top:.2rem}
+.tdet{background:var(--sf);border-radius:.8rem;padding:.6rem 1rem;margin:.6rem 0;max-width:60rem}
+.tdet p{margin:.3rem 0}
+.tdet ol{margin:.3rem 0;padding-left:1.4rem}
+.tdet li{margin:.25rem 0}
+.fw{position:absolute;top:.4rem;right:.4rem;width:2.1rem;height:2.1rem;border-radius:.5rem;background:rgba(0,0,0,.65);display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 2px var(--bg);cursor:pointer}
+.fw svg{fill:none;stroke:#fff;opacity:.9;pointer-events:none}
+.fw:hover{background:rgba(0,0,0,.92)}
+.fw.on{background:rgba(0,0,0,.82)}
+.fw.on svg{fill:#ffc857;stroke:#ffc857;opacity:1}
+
+/* ---------- Adaptation à l'écran (data-device : phone, tablet, desktop, tv) ---------- */
+html{-webkit-text-size-adjust:100%}
+header{padding-top:max(1rem,env(safe-area-inset-top,0px))}
+#bn{display:none}
+html[data-device=tablet]{font-size:15px}
+html[data-device=tablet] header,html[data-device=tablet] main{padding-left:1.5rem;padding-right:1.5rem}
+html[data-device=tablet] .card{width:9.5rem}
+html[data-device=tv]{font-size:calc(100vw/96)}
+html[data-device=tv] header,html[data-device=tv] main{padding-left:3.5rem;padding-right:3.5rem}
+html[data-device=phone]{font-size:14px}
+html[data-device=phone] header{padding:.6rem .8rem;gap:.5rem;padding-top:max(.6rem,env(safe-area-inset-top,0px))}
+html[data-device=phone] header b{font-size:1rem;margin-right:auto;flex:1 1 auto}
+html[data-device=phone] .tab.ht{display:none}
+html[data-device=phone] .hr{border-left:0;padding-left:0;margin-left:0}
+html[data-device=phone] .gm{right:.8rem}
+html[data-device=phone] main{padding:0 .8rem 5.5rem}
+html[data-device=phone] h1{font-size:1.5rem;margin:.7rem 0}
+html[data-device=phone] h2{font-size:1.2rem}
+html[data-device=phone] #bn{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:7;gap:.3rem;background:var(--bg);border-top:2px solid var(--sf);padding:.4rem .5rem calc(.4rem + env(safe-area-inset-bottom,0px))}
+html[data-device=phone] #bn .tab{flex:1;padding:.6rem .2rem;font-size:.85rem;text-align:center}
+html[data-device=phone] #sr{bottom:3.9rem;padding:.6rem .8rem 1rem}
+html[data-device=phone] #sq{max-width:none}
+html[data-device=phone] .card{width:7.4rem}
+html[data-device=phone] .row.wrap{display:grid;grid-template-columns:repeat(auto-fill,minmax(6.6rem,1fr));gap:.8rem}
+html[data-device=phone] .row.wrap .card{width:100%}
+html[data-device=phone] .scx{width:6.5rem}
+html[data-device=phone] .card span{font-size:.85rem}
+html[data-device=phone] #modal{align-items:flex-start;overflow-y:auto}
+html[data-device=phone] .box{flex-direction:column;gap:.8rem;padding:3.2rem 1rem 1.5rem;max-height:none;overflow:visible}
+html[data-device=phone] .pic{text-align:center}
+html[data-device=phone] .pic img{width:8.5rem}
+html[data-device=phone] .tl{flex:1 1 100%;min-width:0}
+html[data-device=phone] .sel label{flex:1 1 100%;justify-content:space-between}
+html[data-device=phone] select{max-width:60%}
+html[data-device=phone] .keyrow{flex-wrap:wrap}
+html[data-device=phone] input{max-width:none}
+html[data-device=phone] .pbx{max-width:92vw;padding:1.2rem}
+html[data-device=phone] .tdet{max-width:none}
+[data-input=touch] button:focus,[data-input=touch] button:hover,[data-input=touch] select:focus{outline:none}
+[data-input=touch] .card:focus,[data-input=touch] .card:hover{transform:none}
+[data-input=touch] .fw{width:2.6rem;height:2.6rem}
+[data-input=touch] .pill,[data-input=touch] .sbt{padding:.65rem 1rem}
+
+/* ================= Charte graphique unifiée ================= */
+:root{--r:.7rem;--rp:1rem;--h:2.5rem}
+*{scrollbar-width:thin;scrollbar-color:#315a70 transparent}
+::-webkit-scrollbar{width:.65rem;height:.65rem}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:#315a70;border-radius:1rem;border:.16rem solid transparent;background-clip:padding-box}
+::-webkit-scrollbar-thumb:hover{background:#4d7d97;border:.16rem solid transparent;background-clip:padding-box}
+::-webkit-scrollbar-corner{background:transparent}
+.row{scrollbar-width:none}
+.row::-webkit-scrollbar{display:none}
+.srow{scrollbar-width:thin}
+.srow::-webkit-scrollbar{display:block;height:.55rem}
+.pill,.sbt,.tab,.gm button,.acts button,#bn .tab{min-height:var(--h);padding:.45rem 1.05rem;border-radius:var(--r);font-size:1rem;font-weight:500;line-height:1.2;display:inline-flex;align-items:center;justify-content:center;gap:.45rem}
+.epr{border-radius:var(--r);min-height:2.6rem;font-size:1rem}
+.sb,.qk,.xbtn{border-radius:var(--r)}
+select{-webkit-appearance:none;appearance:none;min-height:var(--h);padding:.45rem 2.3rem .45rem 1rem;border-radius:var(--r);border:.15rem solid var(--sf);background:var(--sf) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%239fb7c4' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat right .85rem center/.75rem;color:var(--tx);cursor:pointer}
+select option{background:#0e2230;color:var(--tx)}
+input:not([type=radio]):not([type=range]):not([type=file]):not([type=checkbox]){min-height:var(--h);border-radius:var(--r);padding:.45rem 1rem}
+input[type=radio]{flex:none;width:auto;min-height:0;padding:0;margin:0;accent-color:var(--gold);background:none;border:0;max-width:none}
+input[type=file]{min-height:var(--h);padding:.4rem .8rem;max-width:none}
+.tl,.tdet,.pbx,.gm,.ask,.rep{border-radius:var(--rp)}
+.rep{display:flex;gap:.6rem;align-items:center;flex-wrap:wrap;background:var(--sf);padding:.5rem .8rem;margin:.4rem 0}
+.rep span{flex:1 1 14rem}
+h1{font-size:1.8rem;margin:1.1rem 0 .8rem}
+h2{font-size:1.25rem;margin:1.5rem 0 .3rem}
+.pv{margin:.7rem 0}
+.pv,.acts,.keyrow{gap:.6rem}
+.sel{gap:.8rem 1.4rem}
+.opts label{display:flex;gap:.55rem;align-items:center;margin:.3rem 0}
+.card{position:relative}
+.card:hover,.card:focus{z-index:4}
+.card .tt{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:2.7em;line-height:1.3;margin-top:.45rem;font-size:.95rem;color:var(--tx)}
+.card .sn{min-height:1.3em;font-size:.85rem;color:var(--mu);margin-top:.1rem}
+.card .sn.up{color:var(--gold)}
+.row{padding:1rem .9rem 1.3rem;margin:0 -.9rem}
+.srow{margin:0;padding:.5rem .5rem .7rem}
+.row.wrap{display:grid;grid-template-columns:repeat(auto-fill,11.5rem);justify-content:center;gap:1.3rem 1.1rem;padding:.9rem .5rem 1rem;margin:0;overflow:visible}
+.row.wrap .card{width:100%}
+html[data-device=tablet] .row.wrap{grid-template-columns:repeat(auto-fill,9.5rem)}
+html[data-device=phone] .row{margin:0 -.8rem;padding:1rem .8rem 1.3rem}
+html[data-device=phone] .row.wrap{margin:0;padding:.6rem 0 1rem}
+.hr{gap:.5rem;padding-left:1rem}
+.hr>*{flex:none}
+.hr .sy{display:inline-grid;place-items:center;min-width:3rem;height:2.7rem;margin:0;padding:0 .6rem;background:var(--sf);border-radius:var(--r);color:var(--mu);font-size:1.05rem}
+.hr .sy:empty{display:none}
+.hr .loupe{width:2.7rem;height:2.7rem;padding:0;margin:0;border-radius:var(--r)}
+/* Harmonisation */
+html{color-scheme:dark}
+.keyrow button,#more-b,.xbtn{min-height:var(--h);padding:.45rem 1.05rem;border-radius:var(--r);font-size:1rem;font-weight:500;line-height:1.2;display:inline-flex;align-items:center;justify-content:center;gap:.45rem}
+.xbtn{min-width:var(--h);padding:.45rem .8rem;font-size:1.2rem}
+.hr .sy,.hr .loupe{height:var(--h)}
+.hr .loupe{width:var(--h)}
+.srow{padding:1rem .9rem 1.3rem}
+/* Fiche : la boîte ne dépasse jamais l'écran, la rangée des saisons défile dedans */
+.box{min-width:0;max-width:min(62rem,100vw)}
+html[data-device=phone] .box{width:100%;max-width:100%}
+.box .srow{max-width:100%}
+/* Barres de filtres : contrôles segmentés, sobres */
+.tb{display:flex;flex-wrap:wrap;align-items:flex-end;gap:.7rem 1rem;margin:.6rem 0 1rem}
+.tb>*{margin:0}
+.ftbar,.seg{display:flex;width:fit-content;max-width:100%;gap:.15rem;padding:.2rem;background:var(--sf);border-radius:var(--r)}
+.ftbar .pill,.seg .pill{min-height:2.1rem;padding:.25rem .95rem;border-radius:calc(var(--r) - .2rem);border-color:transparent;background:transparent;font-size:.95rem}
+.seg .pill.on{background:var(--mint);color:#08202a}
+.svr{flex:1 1 100%;gap:.4rem}
+.svr .pill{min-height:2.1rem;padding:.25rem .95rem;background:var(--sf)}
+.svr .pill.on{background:var(--mint);color:#08202a}
+.svr .sb{min-height:2.1rem;padding:.2rem .8rem .2rem .3rem;gap:.4rem;font-size:.9rem;border-color:transparent}
+.svr .sb img{width:1.5rem;height:1.5rem}
+.sl{display:flex;flex-direction:column;gap:.2rem;font-size:.75rem;color:var(--mu);text-transform:uppercase;letter-spacing:.05em}
+.sl select{min-width:12rem;font-size:.95rem;text-transform:none;letter-spacing:0}
+#more{text-align:center;margin:1.2rem 0}
+html[data-device=phone] .tb{gap:.5rem}
+html[data-device=phone] .ftbar,html[data-device=phone] .seg{width:100%}
+html[data-device=phone] .ftbar .pill,html[data-device=phone] .seg .pill{flex:1;padding:.25rem .3rem;font-size:.85rem}
+html[data-device=phone] .svr{flex-wrap:nowrap;overflow-x:auto;margin:0 -.8rem;padding:.3rem .8rem;scrollbar-width:none}
+html[data-device=phone] .svr::-webkit-scrollbar{display:none}
+html[data-device=phone] .svr>*{flex:none}
+html[data-device=phone] .sl{flex:1 1 calc(50% - .3rem);min-width:0}
+html[data-device=phone] .sl select{width:100%;min-width:0;max-width:none}
+/* Accueil : compteurs de temps compacts */
+.pv.tmseg{display:none}
+.tms{gap:.7rem;margin:.2rem 0 .5rem}
+.tl{min-width:12rem;padding:.55rem 1rem}
+.tl b{font-size:1.4rem}
+.tl span,.tl em{font-size:.85rem}
+#tm h2{margin-top:1rem}
+#tm .sbt{font-size:.9rem;min-height:2.1rem}
+html[data-device=phone] .pv.tmseg{display:flex;margin:.3rem 0 .5rem}
+html[data-device=phone] .tmseg .pill{flex:1}
+html[data-device=phone] .tl:not(.cur){display:none}
+html[data-device=phone] .tl{flex:1 1 100%;padding:.6rem 1rem}
+html[data-device=phone] .tl b{font-size:1.7rem}
+html[data-device=phone] .hlp{display:none}
+html[data-device=phone] h2 small{display:block;margin-top:.1rem;font-size:.8rem}
+html[data-device=phone] #tm h2{font-size:1.05rem;margin:.6rem 0 .2rem}
+/* Dépliants, texte secondaire, remise à zéro */
+.dp{background:var(--sf);border-radius:var(--rp);margin:.5rem 0;max-width:60rem}
+.dp>summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;min-height:var(--h);padding:.5rem 1rem;font-weight:600;border-radius:var(--rp)}
+.dp>summary::-webkit-details-marker{display:none}
+.dp>summary::after{content:'';flex:none;width:.5rem;height:.5rem;margin-left:.8rem;border-right:2px solid var(--mu);border-bottom:2px solid var(--mu);transform:rotate(45deg);transition:transform .15s}
+.dp[open]>summary::after{transform:rotate(-135deg)}
+.dp>summary:hover,.dp>summary:focus{outline:.22rem solid var(--gold);outline-offset:.15rem}
+.dp>:not(summary){margin-left:1rem;margin-right:1rem}
+.dp>:last-child{margin-bottom:1rem}
+.dp.danger>summary{color:#ff8a8d}
+.dgr,#rsok{background:#e5484d;color:#fff;border-color:#e5484d}
+#rsok:disabled{opacity:.4;cursor:not-allowed}
+.pbx input{width:100%;max-width:none;margin:.3rem 0 .6rem}
+html[data-device=phone] .xl{display:none}
+html[data-device=phone] .dp{max-width:none}
+html[data-device=phone] .msg{font-size:.9rem}
+/* Boutons : coins arrondis partout */
+button,select,input:not([type=radio]):not([type=range]):not([type=checkbox]){border-radius:var(--r)}
+.ep,.pl,.fw{border-radius:var(--r)}
+input[type=file]::file-selector-button{font:inherit;color:inherit;background:var(--sf);border:.15rem solid transparent;border-radius:var(--r);padding:.4rem .9rem;margin-right:.8rem;cursor:pointer}
+input[type=file]::file-selector-button:hover{outline:.22rem solid var(--gold);outline-offset:.15rem}
+/* Nom de session dans l'en-tête */
+.hr #sn{display:inline-block;max-width:9rem;padding:0 .8rem;line-height:var(--h);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hr #sn:empty{display:none}
+html[data-device=phone] .hr #sn{max-width:5.5rem}
+.card .sn.up{font-size:.78rem}
+/* Compatibilité télés plus anciennes (inset reconnu seulement depuis Chromium 87) */
+#modal,#sr,#pop{top:0;right:0;bottom:0;left:0}
+/* Coche « toute la saison » visible au survol de la bannière */
+.sw .qk{z-index:5}
+/* Lueur de survol/focus à l'intérieur des boutons serrés (ne déborde plus sur les voisins) */
+.ftbar .pill:hover,.ftbar .pill:focus,.seg .pill:hover,.seg .pill:focus,.svr .sb:hover,.svr .sb:focus,.epr:hover,.epr:focus,.gm button:hover,.gm button:focus,#bn .tab:hover,#bn .tab:focus{outline-offset:-.22rem}
+/* Signet « à regarder » sur l'affiche de la fiche */
+.pic{position:relative;align-self:flex-start}
+.pic .fw{padding:0;border:0;min-height:0;color:#fff}
+html[data-device=phone] .pic{width:8.5rem;margin:0 auto}
+/* Flèches de défilement des rangées (souris) */
+#ra[hidden],[data-input=touch] #ra{display:none}
+.ra{position:fixed;z-index:11;width:2.6rem;height:4.5rem;display:flex;align-items:center;justify-content:center;font-size:2.2rem;line-height:1;color:#fff;background:rgba(0,0,0,.6);border-radius:var(--r);cursor:pointer;user-select:none}
+.ra:hover{background:rgba(0,0,0,.85)}
+/* Revisionnages */
+.epw{display:flex;gap:.4rem;align-items:center}
+.epw .epr{flex:1;min-width:0}
+.epx{flex:none;min-height:2.6rem;padding:.3rem .7rem;font-weight:700}
+#rwl{margin:.3rem 0}
+</style>
+</head>
+<body>
+<header>
+  <b>Appli Suivi Film / Séries <small class="ver">v30</small></b>
+  <button class="tab ht" data-t="home">Accueil</button>
+  <button class="tab ht" data-t="list">Ma liste</button>
+  <button class="tab ht" data-t="browse">Catalogue</button>
+  <button class="tab ht" data-t="history">Historique</button>
+  <span class="hr"><span id="sn" class="sy"></span><span id="sy" class="sy"></span>
+  <button id="sbtn" class="loupe" aria-label="Rechercher" title="Rechercher"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg></button>
+  <button id="gbtn" class="loupe" aria-label="Réglages" title="Abonnements, import et synchronisation"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button></span>
+  <div id="gm" class="gm" hidden><button data-t="settings">Abonnements</button><button data-t="import">Importer et synchronisation</button></div>
+</header>
+<nav id="bn"><button class="tab bt" data-t="home">Accueil</button><button class="tab bt" data-t="list">Ma liste</button><button class="tab bt" data-t="browse">Catalogue</button><button class="tab bt" data-t="history">Historique</button></nav>
+<main id="view"></main>
+<footer class="msg" style="padding:0 2.5rem 2rem;font-size:.9rem">Ce produit utilise l’API TMDB mais n’est ni approuvé ni certifié par TMDB. Disponibilités : JustWatch via TMDB.</footer>
+<div id="sr" hidden><div class="sbar"><input id="sq" placeholder="Rechercher un film ou une série (les fautes sont tolérées)" autocomplete="off"><button id="sx" class="xbtn" aria-label="Fermer">✕</button></div><div id="sft"></div><div id="sres"></div></div>
+<div id="modal" hidden></div>
+<div id="pop" hidden></div>
+<script>/* Garde l'historique du navigateur : la fonction history() de l'appli masque window.history */ const HIST=window.history</script>
+<script>
+const $=s=>document.querySelector(s), V=$('#view'), M=$('#modal');
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const KEY='ma-tele.v1', IMG='https://image.tmdb.org/t/p/w342';
+let S={key:'',svc:null,l:{}};
+try{Object.assign(S,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
+S.l={todo:[],doing:[],seen:[],liked:[],...S.l};
+
+if(!S.svc) S.svc=['canal','disney'];
+S.ep=S.ep||{}; S.rw=S.rw||{};
+for(const id in S.ep){const s=S.ep[id]||{}; for(const sn in s) s[sn]=Array.isArray(s[sn])?s[sn].filter(n=>n>0):[]}
+const SYNC_ID='', GH_TOKEN='';
+if(!S.syncId&&SYNC_ID) S.syncId=SYNC_ID;
+if(!S.ghToken&&GH_TOKEN) S.ghToken=GH_TOKEN;
+S.rt=S.rt||{}; S.tc=S.tc||{}; S.wd=S.wd||{}; S.wt=S.wt||{}; S.nt=S.nt||{}; S.stop=S.stop||{}; S.uf=S.uf||{}; S.ad=S.ad||{}; S.dflt=S.dflt||{}; S.rel=S.rel||{};
+S.er=S.er||{}; if(S.tcv!==2){S.tc={}; S.tcv=2}
+let FT=S.ft||'all', CURT='home';
+/* Le focus ne fait plus défiler la page (évite les sauts d'écran) */
+const _focus=HTMLElement.prototype.focus; HTMLElement.prototype.focus=function(o){return _focus.call(this,Object.assign({preventScroll:true},o||{}))};
+/* ---------- Reconnaissance automatique de l'appareil et de l'écran ---------- */
+function detect(){
+  const ua=navigator.userAgent||'', W=innerWidth, mt=navigator.maxTouchPoints||0;
+  const mm=q=>{try{return matchMedia(q).matches}catch(e){return false}};
+  const tv=/Web0S|webOS|SMART-?TV|SmartTV|Tizen|NetCast|HbbTV|GoogleTV|AFT[A-Z]|BRAVIA|VIDAA|Roku|CrKey/i.test(ua);
+  const ipad=/iPad/i.test(ua)||(navigator.platform==='MacIntel'&&mt>1);
+  const mobileUA=/Android.*Mobile|iPhone|iPod|Windows Phone|Mobile/i.test(ua)&&!ipad;
+  const touchy=mm('(pointer:coarse)')||mm('(hover:none)');
+  let dev;
+  if(tv) dev='tv';
+  else if(W<=700||(mobileUA&&Math.min(W,innerHeight)<=600)) dev='phone';
+  else if(ipad||(touchy&&W<=1200&&/Android/i.test(ua))) dev='tablet';
+  else dev='desktop';
+  if(S.dev&&S.dev!='auto') dev=S.dev;
+  const r=document.documentElement;
+  r.dataset.device=dev; r.dataset.input=dev=='tv'?'remote':((dev=='phone'||dev=='tablet')&&touchy)?'touch':'mouse';
+  r.dataset.orient=innerWidth>=innerHeight?'land':'port';
+  return dev;
+}
+detect(); addEventListener('resize',detect); addEventListener('orientationchange',detect);
+let _sv=0; const lazySave=()=>{clearTimeout(_sv); _sv=setTimeout(persist,1500)};
+const persist=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const save=()=>{persist(); schedSync()};
+const IT={}, AV={}; let PROV=null, CUR=null, LAST=null;
+/* Liste simple : chaque service regroupe toutes ses variantes (par ex. « avec publicité »). */
+const SVC={canal:{n:'Canal+',re:/canal/i,c:'#111111',t:'#ffffff',r:'#ffffff'},netflix:{n:'Netflix',re:/netflix/i,c:'#E50914',t:'#ffffff'},prime:{n:'Amazon Prime Video',re:/prime video/i,c:'#00A8E1',t:'#00131c'},disney:{n:'Disney+',re:/disney/i,c:'#113CCF',t:'#ffffff'},hbo:{n:'HBO Max',re:/^(hbo )?max\b/i,c:'#5822B4',t:'#ffffff'},paramount:{n:'Paramount+',re:/paramount/i,c:'#0064FF',t:'#ffffff'},apple:{n:'Apple TV',re:/^apple tv/i,c:'#f5f5f7',t:'#111111'}};
+const logoOf=k=>{const p=(PROV||[]).find(x=>SVC[k].re.test(x.n)&&x.logo); return p?`<img src="https://image.tmdb.org/t/p/w92${p.logo}" alt="">`:''};
+const svcBtn=(k,attr,cls)=>`<button class="sb ${cls}" ${attr} style="--c:${SVC[k].c};--t:${SVC[k].t};--rg:${SVC[k].r||SVC[k].c}">${logoOf(k)}<span>${SVC[k].n}</span><i class="ck">\u2713</i></button>`;
+const done=o=>S.l.seen.some(x=>x.type+x.id==o.type+o.id);
+const svcOf=n=>Object.values(SVC).find(s=>s.re.test(n));
+const subIds=()=>(PROV||[]).filter(p=>S.svc.some(k=>SVC[k].re.test(p.n))).map(p=>p.id);
+for(const a in S.l) S.l[a].forEach(o=>IT[o.type+o.id]=o);
+
+/* ---------- Données TMDB ---------- */
+async function api(p,q={},n=0){
+  const h={}, par={language:'fr-FR',...q};
+  if(S.key.length>40) h.Authorization='Bearer '+S.key; else par.api_key=S.key;
+  const u=new URL('https://api.themoviedb.org/3'+p);
+  for(const k in par) u.searchParams.set(k,par[k]);
+  let r; const ac=new AbortController(), to=setTimeout(()=>ac.abort(),10000), wait=ms=>new Promise(z=>setTimeout(z,ms));
+  try{r=await fetch(u.toString(),{headers:h,signal:ac.signal})}
+  catch(err){clearTimeout(to); if(n<1){await wait(1500); return api(p,q,n+1)} throw new Error('Connexion à TMDB impossible (type de page : '+location.protocol+'). Ouvre le fichier téléchargé par double-clic dans Chrome ou Edge, pas dans un aperçu. Désactive aussi VPN et bloqueurs de pub pour tester.')}
+  clearTimeout(to);
+  if((r.status==429||r.status>=500)&&n<3){await wait(1000*(n+1)); return api(p,q,n+1)}
+  if(!r.ok) throw new Error(r.status==401?'Clé TMDB refusée : vérifie qu\u2019elle est bien copiée en entier.':'Erreur réseau ('+r.status+')');
+  return r.json();
+}
+function put(x,t){
+  const type=x.media_type||t;
+  if(type!='movie'&&type!='tv') return null;
+  const o={id:x.id,type,g:(x.genre_ids&&x.genre_ids[0])||(x.genres&&x.genres[0]&&x.genres[0].id)||0,title:x.title||x.name,year:(x.release_date||x.first_air_date||'').slice(0,4),poster:x.poster_path,overview:x.overview||''};
+  return IT[type+o.id]=o;
+}
+async function provs(){
+  if(PROV) return PROV;
+  const [a,b]=await Promise.all([api('/watch/providers/movie',{watch_region:'FR'}),api('/watch/providers/tv',{watch_region:'FR'})]);
+  const m={}, lg={};
+  [...a.results,...b.results].forEach(p=>{m[p.provider_id]=p.provider_name; lg[p.provider_id]=p.logo_path});
+  PROV=Object.entries(m).map(([id,n])=>({id:+id,n,logo:lg[id]})).filter(p=>!/channel|vod|store/i.test(p.n));
+  return PROV;
+}
+/* Disponibilité en France : on ne garde que « abonnement » (tes services) et « gratuit ». Achat et location sont ignorés. */
+async function avail(o){
+  const k=o.type+o.id;
+  if(AV[k]) return AV[k];
+  const r=((await api(`/${o.type}/${o.id}/watch/providers`)).results||{}).FR||{};
+  const ids=subIds(), m={}, ot={}, nm=a=>(a||[]).map(p=>p.provider_name);
+  (r.flatrate||[]).forEach(p=>{
+    const sv=svcOf(p.provider_name), n=(sv||{}).n||p.provider_name;
+    if(ids.includes(p.provider_id)) m[n]=m[n]||{n,logo:p.logo_path};
+    else if(sv) ot[n]=ot[n]||{n,logo:p.logo_path};
+  });
+  const sub=Object.values(m), other=Object.values(ot);
+  const free=[...new Set([...(r.free||[]),...(r.ads||[])].map(p=>p.provider_name))];
+  const pay=((r.rent||[]).length+(r.buy||[]).length)>0;
+  const raw={flatrate:nm(r.flatrate),free:nm([...(r.free||[]),...(r.ads||[])]),rent:nm(r.rent),buy:nm(r.buy)};
+  return AV[k]={sub,free,pay,other,raw,link:r.link||''};
+}
+async function recs(){
+  const hi=Object.values(S.l).flat().filter(o=>(S.nt[wk(o)]||0)>=7&&!off(o)), recent=byLast([...S.l.seen,...S.l.doing]).filter(o=>!off(o)).slice(0,10);
+  const seeds=[...new Set([...hi,...recent])].sort(()=>Math.random()-.5).slice(0,4), known=new Set(Object.values(S.l).flat().map(o=>o.type+o.id)), out=[];
+  for(const s of seeds){
+    let r; try{r=await api(`/${s.type}/${s.id}/recommendations`)}catch(e){continue}
+    r.results.forEach(y=>{const o=put(y,s.type); if(o&&!known.has(o.type+o.id)&&!out.includes(o)) out.push(o)});
+  }
+  const ok=[];
+  await Promise.all(out.slice(0,24).map(async o=>{try{const a=await avail(o); if(a.sub.length||a.free.length) ok.push(o)}catch(e){}}));
+  return ok.slice(0,16);
+}
+
+/* ---------- Affichage ---------- */
+const card=o=>`<button class="card" data-k="${esc(o.type+o.id)}"><div class="pw">${o.poster?`<img loading="lazy" src="${IMG}${esc(o.poster)}" alt="">`:'<i></i>'}<div class="bd"></div><div class="pb"><em></em></div><div class="rb"></div><div class="fw" title="Ajouter à ma liste">${FWSVG}</div></div><span class="tt">${esc(o.title)}</span><span class="sn">${o.type=='tv'?'':esc(o.year||'')}</span></button>`;
+const fl=L=>FT=='all'?L:L.filter(o=>o.type==FT);
+const ftBar=()=>`<div class="pv ftbar">${[['all','Tout'],['movie','Films'],['tv','Séries']].map(([v,t])=>`<button class="pill ${FT==v?'on':''}" data-ft="${v}">${t}</button>`).join('')}</div>`;
+const row=(t,L)=>(L=fl(L)).length?`<h2>${t}</h2><div class="row">${L.map(card).join('')}</div>`:'';
+const cardX=o=>card(o).replace('class="card"','class="card" data-x="1"');
+const rowS=(t,L)=>(L=fl(L)).length?`<h2>${t}</h2><div class="row">${L.map(cardX).join('')}</div>`:'';
+function tabs(t){document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('on',b.dataset.t==t)); const g=document.querySelector('#gbtn'); if(g) g.classList.toggle('on',t=='settings'||t=='import')}
+function focusFirst(){const b=V.querySelector('button,input'); if(b) b.focus()}
+
+async function go(t){
+  tabs(t); CURT=t;
+  if(t=='settings') return settings();
+  if(t=='import') return imports();
+  if(!S.key||!S.svc.length){V.innerHTML='<h1>Bienvenue</h1><p class="msg">Commence par l\u2019onglet Abonnements (roue dentée en haut à droite) : colle ta clé TMDB, puis coche tes services.</p><button data-t="settings">Ouvrir les abonnements</button>'; return}
+  try{await provs()}catch(e){if(CURT==t) V.innerHTML=`<p class="msg">${esc(e.message)}</p><button data-t="${t}">Réessayer</button>`; return}
+  if(CURT!=t) return;
+  if(t=='list') return list();
+  if(t=='browse') return browseUI();
+  if(t=='history') return history();
+  if(t=='import') return imports();
+  return home();
+}
+function home(){
+  V.innerHTML=ftBar()+'<div id="tm"></div><div id="hl">'+homeLists()+'</div>';
+  focusFirst(); renderTime(); fillTime(); loadUp();
+}
+let LS={seen:'desc',add:''};
+function sortL(L){
+  const key=LS.add?(o=>S.ad[wk(o)]||0):lastT, dir=(LS.add||LS.seen)=='asc'?1:-1;
+  return L.map((o,i)=>[o,i]).sort((a,b)=>(dir*(key(a[0])-key(b[0])))||(b[1]-a[1])).map(x=>x[0]);
+}
+function selectsHtml(withSort){
+  const opts=v=>`<option value="">\u2014</option><option value="desc"${v=='desc'?' selected':''}>Plus récent d\u2019abord</option><option value="asc"${v=='asc'?' selected':''}>Plus ancien d\u2019abord</option>`;
+  return `<div class="tb">${ftBar()}`+(withSort?`<label class="sl">Dernier visionnage <select id="ls1">${opts(LS.seen)}</select></label><label class="sl">Ajout à « À regarder » <select id="ls2">${opts(LS.add)}</select></label>`:'')+'</div>';
+}
+function wireSel(redraw){
+  const a=$('#ls1'), b=$('#ls2');
+  if(a) a.onchange=e=>{LS.seen=e.target.value; if(LS.seen) LS.add=''; redraw(); $('#ls1').focus()};
+  if(b) b.onchange=e=>{LS.add=e.target.value; if(LS.add) LS.seen=''; redraw(); $('#ls2').focus()};
+}
+function list(){
+  const y0=scrollY, all=new Map(); Object.values(S.l).flat().forEach(o=>all.set(wk(o),o));
+  const items=[...all.values()], stopped=items.filter(o=>o.type=='tv'&&hasEp(o)&&S.stop[wk(o)]);
+  const L=fl([...sortL(items.filter(isFollowed)),...sortL(stopped)]);
+  V.innerHTML=`<h1>Ma liste <small>${plur(L.length,'contenu')}</small></h1>`+selectsHtml(true)+(L.length?`<div class="row wrap">${L.map(card).join('')}</div>`:'<p class="msg">Rien ici pour l\u2019instant. Ajoute des titres avec « À regarder » depuis le Catalogue ou la recherche.</p>');
+  wireSel(list); scrollTo(0,y0);
+}
+function history(){
+  const y0=scrollY, all=new Map(); Object.values(S.l).flat().forEach(o=>all.set(wk(o),o));
+  const seen=[...all.values()].filter(o=>o.type=='movie'?S.l.seen.some(x=>x.type=='movie'&&x.id==o.id):hasEp(o));
+  const L=fl(byLast(seen)), nf=L.filter(o=>o.type=='movie').length, ns=L.length-nf;
+  V.innerHTML=`<h1>Historique <small>${plur(nf,'film')} \u00b7 ${plur(ns,'série')}<span class="xl"> : tout ce qui compte dans ton temps de visionnage</span></small></h1>`+selectsHtml(false)+(L.length?`<div class="row wrap">${L.map(card).join('')}</div>`:'<p class="msg">Rien ici pour l\u2019instant. Les films vus et les séries avec au moins un épisode coché apparaissent ici.</p>');
+  wireSel(history); scrollTo(0,y0);
+}
+async function settings(){
+  V.innerHTML=`<h1>Mes abonnements</h1>
+  <p class="msg">Clé API TMDB <span class="xl">(compte gratuit sur themoviedb.org, Paramètres, API)</span></p>
+  <div class="keyrow"><input id="key" placeholder="Clé API TMDB" value="${esc(S.key)}"><button id="kok">Enregistrer</button></div>
+  <p class="msg">Tes services <span class="xl">(la version avec publicité compte comme l\u2019abonnement)</span></p><div class="pv" id="pv"></div>
+  <p class="msg xl">Apple TV et HBO Max : seule une partie de leur catalogue est incluse avec Canal+, ces titres seront marqués « à vérifier ».</p>`;
+  $('#kok').onclick=()=>{S.key=$('#key').value.trim(); save(); settings()};
+  try{await provs()}catch(e){}
+  $('#pv').innerHTML=Object.keys(SVC).map(k=>svcBtn(k,`data-s="${k}"`,'tick'+(S.svc.includes(k)?'':' off'))).join('');
+  V.insertAdjacentHTML('beforeend','<h2>Affichage</h2><p class="msg xl">L\u2019app reconnaît automatiquement ton appareil (téléphone, tablette, ordinateur ou télévision). Tu peux forcer un mode si besoin ; ce réglage ne concerne que cet appareil.</p><div class="pv sel"><label>Mode d\u2019affichage <select id="dv"><option value="auto">Automatique</option><option value="phone">Téléphone</option><option value="tablet">Tablette</option><option value="desktop">Ordinateur</option><option value="tv">Télévision</option></select></label></div>');
+  $('#dv').value=S.dev||'auto'; $('#dv').onchange=e=>{S.dev=e.target.value; persist(); detect()};
+  if(!S.key) $('#key').focus(); else $('.sb').focus();
+}
+async function detail(k){
+  const o=IT[k]; if(!o) return; CUR=k; LAST=document.activeElement; M.hidden=false;
+  M.innerHTML=`<div class="box"><div class="pic">${o.poster?`<img src="${IMG}${esc(o.poster)}" alt="">`:''}<button class="fw" data-fw="${esc(k)}">${FWSVG}</button></div><div><h2>${esc(o.title)} <small>${esc(o.year||'')}</small><span id="pl"></span></h2><p class="ov">${esc(o.overview||'Pas de résumé.')}</p><p id="av" class="msg">Vérification des services\u2026</p><div id="ti"></div>
+  <div class="acts">${(o.type=='tv'?[['todo','À regarder'],['stop','Arrêter le suivi'],['rate','Noté']]:[['todo','À regarder'],['seen','Film vu'],['rw','Revu aujourd\u2019hui'],['rwm','Retirer un visionnage'],['rate','Noté']]).map(([a,t])=>`<button data-a="${a}">${t}</button>`).join('')}</div><p id="rwl" class="msg"></p><div id="rt"></div></div></div>`;
+  M.insertAdjacentHTML('beforeend','<button class="xbtn" data-a="x" aria-label="Fermer">\u2715</button>');
+  mark(); M.querySelector('button:not(.fw)').focus();
+  if(!o.overview) api(`/${o.type}/${o.id}`).then(d=>{o.overview=d.overview||''; const q=M.querySelector('.ov'); if(q&&CUR==k) q.textContent=o.overview||'Pas de résumé.'}).catch(()=>{});
+  if(o.type=='tv'){SEL=undefined; PEND=null; tvInfo(o).then(i=>{if(CUR==k&&i.n) renderTi(o)}).catch(e=>{const z=$('#ti'); if(z&&CUR==k) z.innerHTML=`<p class="msg">${esc(e.message)}</p>`})}
+  try{
+    const a=await avail(o); if(CUR!=k) return;
+    const chk=n=>/apple|hbo|max/i.test(n)?n+' (à vérifier)':n;
+    const t=[]; if(a.sub.length) t.push('Inclus dans tes abonnements : '+a.sub.map(x=>chk(x.n)).join(', ')); if(a.free.length) t.push('Gratuit : '+a.free.join(', '));
+    $('#av').className=t.length?'ok':'msg';
+    const oth=(a.other||[]).map(x=>x.n).join(', ');
+    $('#av').textContent=t.length?t.join(' \u2014 '):(oth?'Disponible sur '+oth+' : service non coché dans Abonnements.':(a.pay?'Seulement à l\u2019achat ou à la location : non inclus dans tes abonnements.':'Pas disponible en France.'));
+    const pl=$('#pl'); if(pl) pl.innerHTML=a.sub.map(x=>plink(x,o,a)).join('')+(!a.sub.length&&a.free.length&&a.link?`<a class="pl" href="${esc(a.link)}" target="_blank" rel="noopener"><span>Gratuit</span> \u2197</a>`:'');
+    const L=x=>esc(x.join(', ')||'aucun');
+    $('#av').insertAdjacentHTML('afterend',`<details class="dp"><summary>Détail des sources (TMDB / JustWatch)</summary><p class="msg" style="font-size:.9rem">abonnement : ${L(a.raw.flatrate)} · gratuit : ${L(a.raw.free)} · location : ${L(a.raw.rent)} · achat : ${L(a.raw.buy)}</p></details>`);
+  }catch(e){if(CUR==k) $('#av').textContent=e.message}
+}
+const rm=n=>{S.l[n]=S.l[n].filter(x=>x.type+x.id!=CUR)};
+function mark(){
+  const o=IT[CUR], p=o&&prog(o), pc=M.querySelector('.pic'); if(pc&&o) paint(pc,o);
+  M.querySelectorAll('[data-a]').forEach(b=>{
+    const a=b.dataset.a; if(a=='x') return;
+    if(a=='rate'){const v=o?S.nt[wk(o)]:undefined, has=v!==undefined; b.classList.toggle('on',has); b.textContent=has?`Noté · ${fmtN(v)}/10`:'Noté'; return}
+    if(a=='rw'||a=='rwm'){b.hidden=!(o&&o.type=='movie'&&rwN(o)>(a=='rw'?0:1)); return}
+    if(a=='stop'){
+      const st=!!(o&&S.stop[wk(o)]);
+      b.hidden=!(o&&(st||(hasEp(o)&&p&&p.p<1)));
+      b.textContent=st?'Reprendre le suivi':'Arrêter le suivi';
+      b.classList.toggle('on',st); b.style.background=st?BC.r:''; b.style.color=st?'#fff':''; b.style.borderColor=st?BC.r:''; b.style.outlineColor=st?BC.r:'';
+      return;
+    }
+    const on=(S.l[a]||[]).some(x=>x.type+x.id==CUR);
+    b.classList.toggle('on',on); b.style.background=''; b.style.color=''; b.style.borderColor=''; b.style.outlineColor='';
+    if(on&&a=='doing'){b.style.background=BC.y; b.style.color='#2a2000'; b.style.borderColor=BC.y; b.style.outlineColor=BC.y}
+    if(on&&a=='seen'&&p){b.style.background=BC[p.c]; b.style.color=p.c=='v'?'#fff':'#06210f'; b.style.borderColor=BC[p.c]; b.style.outlineColor=BC[p.c]}
+  });
+  const bx=M.querySelector('.box');
+  const rl=$('#rwl'); if(rl&&o&&o.type=='movie'){const n=rwN(o); rl.textContent=n>1?`Vu ${n} fois · revu le ${(S.rw['m'+o.id]||[]).map(fmtD2).join(', ')}`:''}
+  if(bx){bx.style.setProperty('--pc',p?BC[p.c]:BC.y); bx.style.setProperty('--pt',p&&(p.c=='v'||p.c=='r')?'#fff':(p&&p.c=='g'?'#06210f':'#2a2000'))}
+}
+function act(a){
+  if(a=='x') return close();
+  if(a=='rate'){const o=IT[CUR]; if(o) showRate(o); return}
+  if(a=='rw'||a=='rwm'){const o=IT[CUR]; if(!o) return; const k='m'+o.id; if(a=='rw') rwAdd(k,k); else{S.rw[k].pop(); if(!S.rw[k].length) delete S.rw[k]} save(); mark(); liveRefresh(); return}
+  if(a=='stop'){const o=IT[CUR]; if(o){const k=wk(o); if(S.stop[k]){delete S.stop[k]; delete S.uf[k]} else S.stop[k]=Date.now(); save(); renderTi(o); mark(); liveRefresh()} return}
+  const L=S.l[a], i=L.findIndex(x=>x.type+x.id==CUR);
+  if(i<0){L.push(IT[CUR]); if(a=='seen'){rm('todo');rm('doing')} if(a=='doing') rm('todo')} else L.splice(i,1);
+  const o=IT[CUR];
+  if(a=='todo'&&i<0){S.ad[wk(o)]=Date.now(); delete S.stop[wk(o)]; delete S.uf[wk(o)]}
+  if(o.type=='movie'&&a=='seen'){ if(i<0){S.wd['m'+o.id]=dnow(); S.wt['m'+o.id]=Date.now()} else {delete S.wd['m'+o.id]; rwDel('m'+o.id)} }
+  if(o.type=='tv'&&a=='seen'&&TI[o.id]){S.ep[o.id]=i<0?allEps(o):{}; if(i>=0) rwDel('t'+o.id); renderTi(o)}
+  save(); mark(); liveRefresh();
+}
+function close(){M.hidden=true; CUR=null; PEND=null; hidePop(); if(LAST&&document.contains(LAST)) return LAST.focus(); const k=LAST&&LAST.dataset&&LAST.dataset.k, c=k&&document.querySelector(`#view .card[data-k="${k}"]`); if(c) c.focus()}
+
+/* ---------- Tendances, catalogue par service, pastilles ---------- */
+const TI={}, ST={'Ended':['Terminée','fin'],'Canceled':['Annulée (terminée)','fin'],'Returning Series':['En cours','cur'],'In Production':['En production','cur'],'Planned':['Prévue','cur'],'Pilot':['Pilote','cur']};
+const TIP={};
+function tvInfo(o){return TI[o.id]?Promise.resolve(TI[o.id]):(TIP[o.id]=TIP[o.id]||tvInfo0(o).finally(()=>{delete TIP[o.id]}))}
+async function tvInfo0(o){
+  if(TI[o.id]) return TI[o.id];
+  const d=await api('/tv/'+o.id), today=dnow(), L=d.last_episode_to_air;
+  const ert=(d.episode_run_time||[]).filter(x=>x>0), r=ert.length?Math.round(ert.reduce((a,b)=>a+b,0)/ert.length):45;
+  const ss=(d.seasons||[]).filter(x=>x.season_number>0).map(x=>{
+    let a=0;
+    if(x.air_date&&x.air_date<=today){
+      if(!L||x.season_number<L.season_number) a=x.episode_count;
+      else if(x.season_number==L.season_number) a=Math.min(L.episode_number,x.episode_count);
+    }
+    return {n:x.season_number,c:x.episode_count,a,p:x.poster_path};
+  });
+  S.tc[o.id]={a:Object.fromEntries(ss.map(x=>[x.n,x.a])),r}; lazySave();
+  const ne=d.next_episode_to_air;
+  return TI[o.id]={n:ss.length||d.number_of_seasons||0,eps:d.number_of_episodes||0,st:d.status,ss,r,nx:ne?{d:ne.air_date,s:ne.season_number,e:ne.episode_number}:null,fa:d.first_air_date||''};
+}
+/* Suivi : une saison est vue quand tous ses épisodes diffusés sont cochés. */
+const BC={g:'#2fd16b',y:'#ffd23f',v:'#9b5de5',r:'#e5484d'};
+const FWSVG='<svg width="18" height="18" viewBox="0 0 24 24" stroke-width="2" stroke-linejoin="round"><path d="M6 3h12v18l-6-4-6 4z"/></svg>';
+/* Revisionnages : S.rw[clé] = dates des visionnages en plus du premier ('?' = date inconnue). Clé : 'm'+id (film) ou 't'+id+':'+saison+':'+épisode */
+const rwc=k=>(S.rw[k]||[]).length;
+const rwN=o=>{if(o.type=='movie') return S.l.seen.some(x=>x.type=='movie'&&x.id==o.id)?1+rwc('m'+o.id):0; const i=TI[o.id], e=S.ep[o.id]; if(!i||!e) return 0; let n=1e9; for(const x of i.ss) for(let k=1;k<=x.a;k++){if(!(e[x.n]||[]).includes(k)) return 0; n=Math.min(n,1+rwc(`t${o.id}:${x.n}:${k}`))} return n==1e9?0:n};
+const rwAdd=(k,w)=>{(S.rw[k]=S.rw[k]||[]).push(dnow()); S.wd[w]=dnow(); S.wt[w]=Date.now()};
+const rwDel=pre=>{for(const k in S.rw) if(k==pre||k.startsWith(pre+':')) delete S.rw[k]};
+const fmtD2=d=>d=='?'?'date inconnue':d.split('-').reverse().join('/');
+function prog(o){
+  if(o.type=='movie') return S.l.seen.some(x=>x.type=='movie'&&x.id==o.id)?{p:1,c:'g'}:null;
+  const i=TI[o.id]; if(!i) return null;
+  const e=S.ep[o.id]; let W=0, A=0;
+  for(const x of i.ss){A+=x.a; W+=((e&&e[x.n])||[]).filter(n=>n<=x.a).length}
+  if(!e&&S.l.seen.some(x=>x.type=='tv'&&x.id==o.id)) W=A;
+  if(!W||!A) return null;
+  if(W>=A) return {p:1,c:(i.st=='Ended'||i.st=='Canceled')?'v':'g'};
+  return {p:W/A,c:S.stop[wk(o)]?'r':'y'};
+}
+function paint(c,o){
+  const fw=c.querySelector('.fw');
+  if(fw){
+    const f=isFollowed(o), q0=o.type=='tv'?prog(o):null, fini=o.type=='movie'?S.l.seen.some(x=>x.type=='movie'&&x.id==o.id):!!(q0&&q0.p>=1&&q0.c=='v');
+    fw.classList.toggle('on',f); fw.style.visibility=fini?'hidden':'';
+    fw.title=o.type=='tv'&&hasEp(o)?(f?'Retirer des favoris':(S.stop[wk(o)]?'Reprendre le suivi':'Remettre en favori')):(f?'Retirer de ma liste':'Ajouter à ma liste');
+  }
+  const rb=c.querySelector('.rb'), nv=rwN(o); if(rb) rb.textContent=[S.nt[wk(o)]!==undefined?'\u2605 '+fmtN(S.nt[wk(o)]):'',nv>1?'\u00d7'+nv:''].filter(Boolean).join(' \u00b7 ');
+  const q=prog(o); c.style.setProperty('--ring',q&&!S.uf[wk(o)]?BC[q.c]:(o.type=='tv'?'#F28B82':'#E1AD01'));
+  const pb=c.querySelector('.pb'); if(!pb) return;
+  const p=prog(o); if(!p){pb.style.display='none'; return}
+  pb.style.display='block'; pb.firstElementChild.style.width=(p.p*100)+'%'; pb.firstElementChild.style.background=BC[p.c];
+}
+const refreshBars=()=>document.querySelectorAll('.card').forEach(c=>{const o=IT[c.dataset.k]; if(o) paint(c,o)});
+const allEps=o=>Object.fromEntries(TI[o.id].ss.map(x=>[x.n,Array.from({length:x.a},(_,k)=>k+1)]));
+const fmtN=v=>String(v).replace('.',',');
+function after(o,t){
+  if(t){S.wd['t'+o.id]=dnow(); S.wt['t'+o.id]=Date.now(); delete S.stop['t'+o.id]; delete S.uf['t'+o.id]; delete S.dflt[o.id]}
+  const p=prog(o);
+  if(p){for(const n of ['todo','doing','seen']) S.l[n]=S.l[n].filter(x=>x.type+x.id!=o.type+o.id); S.l[p.p>=1?'seen':'doing'].push(o)}
+  else for(const n of ['doing','seen']) S.l[n]=S.l[n].filter(x=>x.type+x.id!=o.type+o.id);
+  save(); renderTi(o); mark(); liveRefresh();
+  if(PEND) showPop(); else hidePop();
+}
+let PEND=null; const POP=$('#pop');
+function showPop(){
+  const p=PEND; if(!p) return; const n=p.m.length; POPK='prev';
+  const what=p.k=='s'?`Tu as marqué la saison ${p.sn} comme vue.`:`Tu as coché l\u2019épisode ${p.en} de la saison ${p.sn}.`;
+  POP.hidden=false;
+  POP.innerHTML=`<div class="pbx"><p><b>${what}</b></p><p>Cocher aussi les ${n} épisode${n>1?'s':''} précédent${n>1?'s':''} (saisons précédentes comprises) ?</p><div class="acts"><button data-ay="1">Oui, tout cocher</button><button data-an="1">Non, seulement celui-ci</button></div></div>`;
+  POP.querySelector('button').focus();
+}
+let POPK=null;
+function hidePop(){POP.hidden=true; POP.innerHTML=''; POPK=null}
+function showRate(o){
+  const v=S.nt[wk(o)], cur=v===undefined?5:v;
+  POPK='rate'; POP.hidden=false;
+  POP.innerHTML=`<div class="pbx rbx"><p><b>Noter \u00ab ${esc(o.title)} \u00bb</b></p>
+  <div class="rvv"><span id="rpv">${fmtN(cur)}</span><small>/ 10</small></div>
+  <div class="rs"><input type="range" id="rpg" min="0" max="10" step="0.5" value="${cur}">
+  <div class="tk">${Array.from({length:11},(_,i)=>`<i class="${i%5==0?'b':''}" style="left:${i*10}%"></i>`).join('')}</div>
+  <div class="tn"><span style="left:0%">0</span><span style="left:50%">5</span><span style="left:100%">10</span></div></div>
+  <div class="acts" style="justify-content:center"><button data-rok="1">Valider</button>${v!==undefined?'<button data-rrm="1">Retirer la note</button>':''}<button data-rcn="1">Annuler</button></div></div>`;
+  const g=$('#rpg'), upd=()=>{$('#rpv').textContent=fmtN(+g.value); g.style.setProperty('--p',(g.value*10)+'%')};
+  g.oninput=upd; upd(); g.focus();
+}
+function missing(o,sn,en){
+  const e=S.ep[o.id]||{}, out=[];
+  for(const x of [...TI[o.id].ss].sort((a,b)=>a.n-b.n)){
+    if(x.n>sn) break;
+    const last=x.n<sn?x.a:en-1;
+    for(let k=1;k<=last;k++) if(!(e[x.n]||[]).includes(k)) out.push([x.n,k]);
+  }
+  return out;
+}
+function toggleEp(o,sn,en){
+  const e=S.ep[o.id]=S.ep[o.id]||{}, a=e[sn]=e[sn]||[], k=a.indexOf(en);
+  if(k<0){a.push(en); const m=missing(o,sn,en); PEND=m.length?{o,m,sn,en}:null} else {a.splice(k,1); PEND=null; rwDel(`t${o.id}:${sn}:${en}`)}
+  after(o,k<0);
+}
+function toggleSeason(o,sn){
+  const x=TI[o.id].ss.find(y=>y.n==sn), e=S.ep[o.id]=S.ep[o.id]||{};
+  const full=(e[sn]||[]).filter(n=>n<=x.a).length>=x.a;
+  e[sn]=full?[]:Array.from({length:x.a},(_,k)=>k+1);
+  if(full){PEND=null; rwDel(`t${o.id}:${sn}`)} else {const m=missing(o,sn,x.a+1); PEND=m.length?{o,m,sn,k:'s'}:null}
+  after(o,!full);
+}
+const SD={}; let SEL;
+function renderTi(o){
+  const i=TI[o.id], box=$('#ti'); if(!box||!i) return;
+  const sl=(box.querySelector('.srow')||{}).scrollLeft||0;
+  const [lab,cl]=ST[i.st]||[i.st||'Statut inconnu','cur'], e=S.ep[o.id]||{};
+  const wn=x=>(e[x.n]||[]).filter(k=>k<=x.a).length;
+  if(SEL===undefined){const c=i.ss.find(x=>x.a&&wn(x)<x.a)||[...i.ss].reverse().find(x=>x.a)||i.ss[0]; SEL=c?c.n:null}
+  const sc=x=>{
+    const w=wn(x), r=x.a?w/x.a:0, img=x.p||o.poster, full=x.a&&w>=x.a;
+    return `<div class="sw"><button class="card scx ${SEL==x.n?'sel':''}" data-b="1" data-ss="${x.n}"><div class="pw">${img?`<img src="${IMG}${esc(img)}" alt="">`:'<i></i>'}<div class="pb" style="display:${w?'block':'none'}"><em style="width:${r*100}%"></em></div></div><span>Saison ${x.n}</span><span class="sn">${x.a?`${w}/${x.a} ép.`:'à venir'}</span></button><button class="qk ${full?'ok':''}" data-sn="${x.n}" title="Marquer toute la saison comme vue"${x.a?'':' disabled'}>\u2713</button></div>`;
+  };
+  box.innerHTML=`<p><b>${i.n} saison${i.n>1?'s':''}</b> · ${i.eps} épisodes · <span class="stt ${cl}">${esc(lab)}</span></p><div class="row srow">${i.ss.map(sc).join('')}</div><div id="sv"></div>`;
+  const sr=box.querySelector('.srow'), cs=sr&&sr.querySelector('.scx.sel');
+  if(sr){if(box.dataset.c) sr.scrollLeft=sl; else if(cs){box.dataset.c=1; const a=sr.getBoundingClientRect(), b=cs.getBoundingClientRect(); sr.scrollLeft=b.left-a.left-(a.width-b.width)/2}}
+  if(SEL) renderSeason(o);
+  mark();
+}
+function renderSeason(o){
+  const n=SEL, z=$('#sv'), i=TI[o.id], x=i&&i.ss.find(y=>y.n==n); if(!z||!x) return;
+  const k=o.id+'-'+n;
+  if(SD[k]) return paintSeason(o,x,SD[k]);
+  z.innerHTML='<p class="msg">Chargement des épisodes\u2026</p>';
+  api(`/tv/${o.id}/season/${n}`).then(d=>{SD[k]=d.episodes||[]; storeRt(o.id,n,SD[k]); if(SEL==n&&CUR==o.type+o.id) paintSeason(o,x,SD[k])}).catch(err=>{const q=$('#sv'); if(q) q.innerHTML=`<p class="msg">${esc(err.message)}</p>`});
+}
+function paintSeason(o,x,L){
+  const z=$('#sv'); if(!z) return;
+  const e=(S.ep[o.id]||{})[x.n]||[], w=e.filter(k=>k<=x.a).length, full=x.a&&w>=x.a;
+  z.innerHTML=`<div class="eph"><b>Saison ${x.n}</b> · ${L.length||x.c} épisodes <button class="sbt ${full?'ok':''}" data-sn="${x.n}">${full?'Tout décocher':'Tout cocher'}</button>${full?`<button class="sbt" data-rs="${x.n}">Revu la saison</button>`:''}</div>`+L.map(ep=>{
+    const okA=ep.episode_number<=x.a, on=e.includes(ep.episode_number), rk=`t${o.id}:${x.n}:${ep.episode_number}`, nv=1+rwc(rk);
+    return `<div class="epw"><button class="epr ${on?'ok':''}" data-se="${x.n}-${ep.episode_number}"${okA?'':' disabled'}><span class="n">${ep.episode_number}</span><span class="t">${esc(ep.name||'Épisode '+ep.episode_number)}</span><span class="d">${ep.runtime?ep.runtime+' min':(okA?'':'à venir')}${nv>1?' \u00b7 \u00d7'+nv:''}</span></button>${on?`<button class="epx" data-rx="${x.n}-${ep.episode_number}" title="Revu aujourd\u2019hui">+1</button>`:''}</div>`;
+  }).join('');
+}
+
+/* ---------- Compteur de temps de visionnage ---------- */
+const rtOf=(id,sn,k,r)=>{const L=SD[id+'-'+sn], ep=L&&L.find(z=>z.episode_number==k); return (ep&&ep.runtime)||r};
+let TMOPEN=false, TMSEL=S.tms||'t';
+const serName=id=>{const o=IT['tv'+id]||Object.values(S.l).flat().find(x=>x.type=='tv'&&String(x.id)==String(id)); return o?o.title:'Série n\u00b0'+id};
+const med=a=>{const v=a.filter(x=>x>0&&x<=300).sort((x,y)=>x-y); return v.length?v[Math.floor((v.length-1)/2)]:0};
+function storeRt(id,sn,eps){
+  const arr=[]; (eps||[]).forEach(x=>{arr[x.episode_number-1]=x.runtime||0}); for(let i=0;i<arr.length;i++) if(arr[i]===undefined) arr[i]=0;
+  (S.er[id]=S.er[id]||{})[sn]=arr; lazySave();
+}
+function epRt(id,sn,k,c){
+  const a=S.er[id]&&S.er[id][sn];
+  if(a){const x=a[k-1]; if(x>0&&x<=300) return [x,true]; const m=med(a); if(m>0) return [m,false]}
+  return [c.r,false];
+}
+function mins(){
+  let mv=0, tv=0, pend=0, nm=0, ns=0, ne=0, nest=0; const top=[], vm=new Set(), fl2=[];
+  for(const o of S.l.seen) if(o.type=='movie'&&!vm.has(o.id)){ vm.add(o.id); nm++; if(o.id in S.rt){const x=S.rt[o.id]*(1+rwc('m'+o.id)); mv+=x; fl2.push({o,min:x})} else pend++ }
+  const seenTv=new Set(S.l.seen.filter(o=>o.type=='tv').map(o=>String(o.id)));
+  for(const id of new Set([...Object.keys(S.ep),...seenTv])){
+    const c=S.tc[id]; if(!c){pend++; continue}
+    const e=S.ep[id]; let m=0, n=0, est=0;
+    for(const sn in c.a){
+      const ks=e?(e[sn]||[]).filter(k=>k<=c.a[sn]):Array.from({length:c.a[sn]},(_,q)=>q+1);
+      for(const k of ks){const [x,ex]=epRt(id,sn,k,c); m+=x*(1+rwc(`t${id}:${sn}:${k}`)); n++; if(!ex) est++}
+    }
+    if(!n) continue;
+    tv+=m; ne+=n; ns++; nest+=est; top.push({id,min:m,n,est,dflt:suspect(id)||!e});
+  }
+  top.sort((a,b)=>b.min-a.min); fl2.sort((a,b)=>b.min-a.min);
+  return {mv,tv,pend,nm,ns,ne,nest,top,topM:fl2.slice(0,5),nm0:fl2.filter(x=>!x.min).length};
+}
+function fmt(min){
+  min=Math.round(min); const h=Math.floor(min/60), m=min%60;
+  let d=Math.floor(min/1440); const y=Math.floor(d/365); d-=y*365; const mo=Math.min(11,Math.floor(d/30)); d-=mo*30; const hh=Math.floor((min%1440)/60);
+  const p=[]; if(y) p.push(y+(y>1?' ans':' an')); if(mo) p.push(mo+' mois'); if(d) p.push(d+(d>1?' jours':' jour')); p.push(hh+' h');
+  return {h:`${h.toLocaleString('fr-FR')} h${m?' '+String(m).padStart(2,'0')+' min':''}`, l:p.join(' ')};
+}
+const plur=(n,w)=>n+' '+w+(n>1?'s':'');
+const tile=(t,min,c,sub)=>{const f=fmt(min); return `<div class="tl ${c}${c==TMSEL?' cur':''}"><small>${t}</small><b>${f.h}</b><span>${f.l}</span><em>${sub}</em></div>`};
+function renderTime(){
+  const z=$('#tm'); if(!z) return; const m=mins();
+  const det=!TMOPEN?'':`<div class="tdet"><p><b>Films :</b> ${plur(m.nm,'film')}, durée réelle de chacun, soit ${m.nm?Math.round(m.mv/m.nm):0} min en moyenne.${m.nm0?` ${plur(m.nm0,'film')} sans durée connue, comptés pour 0.`:''}</p>${m.topM.length?`<p><b>Films les plus longs :</b> ${m.topM.map(x=>`${esc(x.o.title)} (${fmt(x.min).h})`).join(' \u00b7 ')}</p>`:''}<p><b>Séries :</b> ${plur(m.ne,'épisode')} cochés dans ${plur(m.ns,'série')}, ${m.ne-m.nest} avec leur durée réelle${m.nest?` et ${m.nest} estimés`:''}, soit ${m.ne?Math.round(m.tv/m.ne):0} min en moyenne.</p><p><b>Séries qui pèsent le plus :</b></p><ol>${m.top.slice(0,10).map(t=>`<li>${esc(serName(t.id))} : ${fmt(t.min).h} (${plur(t.n,'épisode')}, ${Math.round(t.min/t.n)} min en moyenne${t.est?`, dont ${t.est} estimés`:', durées réelles'})${t.dflt?' \u26A0 à vérifier : cochée sans détail d\u2019épisodes ni date de visionnage (réglages, Importer, « Séries à vérifier »).':''}</li>`).join('')}</ol></div>`;
+  z.innerHTML=`<h2>Temps passé devant l\u2019écran</h2><div class="pv seg tmseg">${[['t','Total'],['m','Films'],['s','Séries']].map(([v,l])=>`<button class="pill ${TMSEL==v?'on':''}" data-tm="${v}">${l}</button>`).join('')}</div><div class="tms">${tile('Total',m.mv+m.tv,'t',plur(m.nm+m.ns,'contenu'))}${tile('Films',m.mv,'m',plur(m.nm,'film'))}${tile('Séries',m.tv,'s',plur(m.ns,'série')+' \u00b7 '+plur(m.ne,'épisode'))}</div><button class="sbt" id="tmd">${TMOPEN?'Masquer':'Voir'} le détail du calcul</button>${det}<p class="msg" style="font-size:.9rem"><span class="hlp">Films et séries : durée réelle de chaque épisode quand TMDB la connaît, sinon durée moyenne annoncée (45 min à défaut). 1 an = 365 jours, 1 mois = 30 jours.</span>${m.pend?` Calcul en cours : ${m.pend} titre${m.pend>1?'s':''} restant${m.pend>1?'s':''}.`:''}</p>`;
+}
+async function fillTime(){
+  const jobs=[];
+  S.l.seen.filter(o=>o.type=='movie'&&!(o.id in S.rt)).forEach(o=>jobs.push(async()=>{try{const d=await api('/movie/'+o.id); S.rt[o.id]=d.runtime||0}catch(e){}}));
+  const ids=new Set([...Object.keys(S.ep),...S.l.seen.filter(x=>x.type=='tv').map(x=>String(x.id))]);
+  ids.forEach(id=>{if(!S.tc[id]) jobs.push(async()=>{try{await tvInfo({id:+id})}catch(e){}})});
+  let n=0;
+  await pool(jobs,async f=>{await f(); if(++n%10==0) renderTime()},6);
+  const j2=[];
+  for(const id of ids){
+    const c=S.tc[id]; if(!c) continue; const e=S.ep[id];
+    for(const sn in c.a){
+      const need=e?(e[sn]||[]).length>0:c.a[sn]>0;
+      if(need&&!(S.er[id]&&S.er[id][sn]&&S.er[id][sn].length>=c.a[sn])) j2.push(async()=>{try{const d=await api(`/tv/${id}/season/${sn}`); storeRt(id,sn,d.episodes)}catch(err){}});
+    }
+  }
+  await pool(j2,async f=>{await f(); if(++n%10==0) renderTime()},6);
+  persist(); renderTime();
+}
+let B={svc:'all',type:'movie',sort:'popularity.desc',page:1,hide:'1',grp:'none',range:'all',d1:'',d2:'',items:[]};
+async function pool(L,f,n=8){let i=0; await Promise.all(Array.from({length:n},async()=>{while(i<L.length) await f(L[i++])}))}
+const MOIS=['Janvier','Février','Mars','Avril','Mai','Juin','Juillet','Août','Septembre','Octobre','Novembre','Décembre'];
+let GN={};
+const dnow=()=>{const d=new Date(); return new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10)};
+async function genres(){
+  if(Object.keys(GN).length) return;
+  const [a,b]=await Promise.all([api('/genre/movie/list'),api('/genre/tv/list')]);
+  [...a.genres,...b.genres].forEach(g=>GN[g.id]=g.name);
+}
+const wk=o=>(o.type=='tv'?'t':'m')+o.id;
+const lastT=o=>S.wt[wk(o)]||Date.parse(S.wd[wk(o)]||'')||0;
+const byLast=L=>L.map((o,i)=>[o,i]).sort((a,b)=>(lastT(b[0])-lastT(a[0]))||(b[1]-a[1])).map(x=>x[0]);
+function grp(o){
+  if(B.grp=='genre'){const n=GN[o.g]; return [n?'a'+n:'z',n||'Autres genres']}
+  if(B.grp=='year') return [o.year?'0'+String(9999-o.year).padStart(4,'0'):'9',o.year||'Année inconnue'];
+  const d=S.wd[wk(o)]; if(!d) return ['z','Date inconnue'];
+  const [y,m]=d.split('-').map(Number);
+  return ['0'+String(99999-(y*12+m)).padStart(6,'0'),MOIS[m-1]+' '+y];
+}
+function updateBrowsePills(){V.querySelectorAll('[data-bk]').forEach(b=>{const on=String(B[b.dataset.bk])===b.dataset.bv; b.classList.toggle(b.classList.contains('sb')?'on2':'on',on)})}
+async function applyFT(){
+  document.querySelectorAll('.ftbar').forEach(z=>{z.outerHTML=ftBar()});
+  if(CURT=='home'){const z=$('#hl'); if(z) keepPos(()=>{z.innerHTML=homeLists()})}
+  else if(CURT=='list') list(); else if(CURT=='history') history();
+  else if(CURT=='browse'&&$('#grid')) load(true);
+}
+function renderGrid(newKey){
+  const g=$('#grid'); if(!g) return;
+  const f=B.hide=='2'?card:cardX;
+  let html;
+  if(B.grp=='none') html=`<div class="row wrap">${B.items.map(f).join('')}</div>`;
+  else{
+    const m=new Map();
+    for(const o of B.items){const [k,l]=grp(o); if(!m.has(l)) m.set(l,{k,L:[]}); m.get(l).L.push(o)}
+    html=[...m.entries()].sort((a,b)=>a[1].k.localeCompare(b[1].k)).map(([l,v])=>`<h2>${esc(l)} <small>(${v.L.length})</small></h2><div class="row wrap">${v.L.map(f).join('')}</div>`).join('');
+  }
+  const y0=scrollY; g.innerHTML=html; scrollTo(0,y0);
+  if(newKey){const c=g.querySelector(`[data-k="${newKey}"]`); if(c) c.focus()}
+}
+function browseUI(){
+  if(B.svc!='all'&&B.svc!='free'&&!S.svc.includes(B.svc)) B.svc='all';
+  B.grp='none';
+  const opt=(arr,key,cur)=>arr.map(([v,t])=>`<button class="pill ${cur==v?'on':''}" data-bk="${key}" data-bv="${v}">${t}</button>`).join('');
+  V.innerHTML=`<h1>Catalogue <small class="xl">pour découvrir de nouveaux contenus</small></h1>
+  <div id="rc"></div>
+  <div class="tb"><div class="pv svr"><button class="pill ${B.svc=='all'?'on':''}" data-bk="svc" data-bv="all">Tous mes services</button>${S.svc.map(k=>svcBtn(k,`data-bk="svc" data-bv="${k}"`,'cat'+(B.svc==k?' on2':''))).join('')}<button class="pill ${B.svc=='free'?'on':''}" data-bk="svc" data-bv="free">Gratuit</button></div>
+  ${ftBar()}
+  <div class="pv seg">${opt([['popularity.desc','Populaires'],['vote_average.desc','Mieux notés'],['date','Récents']],'sort',B.sort)}</div>
+  <div class="pv seg">${opt([['1','Non vus'],['0','Tous'],['2','Vus']],'hide',B.hide)}</div></div>
+  <div id="grid"></div><p id="more"></p>`;
+  recs().then(r=>{const e=$('#rc'); if(e) keepPos(()=>{e.innerHTML=r.length?rowS('Pour toi : selon ce que tu regardes et notes',r):'<p class="msg">Marque ou note quelques titres pour recevoir des suggestions personnalisées.</p>'})}).catch(()=>{});
+  load(true);
+}
+let LDID=0;
+async function loadSeen(reset){
+  const g=$('#grid'), per=40, id=reset?++LDID:LDID;
+  if(reset){B.page=1; B.items=[]; g.style.minHeight=g.offsetHeight+'px'; g.innerHTML='<p class="msg">Chargement\u2026</p>'}
+  const all=new Map();
+  for(const o of [...S.l.doing.slice().reverse(),...S.l.seen.slice().reverse()]) all.set(o.type+o.id,o);
+  let L=fl([...all.values()].filter(isWatched));
+  if(B.sort=='date') L.sort((a,b)=>(+b.year||0)-(+a.year||0));
+  else L.sort((a,b)=>(S.wd[wk(b)]||'').localeCompare(S.wd[wk(a)]||''));
+  if(B.svc!='all'){
+    const ok=new Set();
+    await pool(L,async o=>{try{const a=await avail(o); if(B.svc=='free'?a.free.length:a.sub.some(x=>x.n==SVC[B.svc].n)) ok.add(o)}catch(e){}});
+    L=L.filter(o=>ok.has(o));
+  }
+  if(id!=LDID) return;
+  if(B.grp=='genre') await genres().catch(()=>{});
+  const page=L.slice((B.page-1)*per,B.page*per);
+  B.items.push(...page);
+  if(reset&&!L.length) g.innerHTML='<p class="msg">Aucun contenu déjà vu avec ces filtres.</p>';
+  else renderGrid(!reset&&page[0]?page[0].type+page[0].id:null);
+  g.style.minHeight=''; $('#more').innerHTML=B.page*per<L.length?'<button id="more-b">Voir plus</button>':'';
+}
+async function load(reset){
+  if(B.hide=='2') return loadSeen(reset);
+  const g=$('#grid'), T=FT=='all'?['movie','tv']:[FT], now=dnow(), id=reset?++LDID:LDID;
+  if(reset){B.page=1; B.items=[]; g.style.minHeight=g.offsetHeight+'px'; g.innerHTML='<p class="msg">Chargement\u2026</p>'}
+  const ids=B.svc=='free'?null:(B.svc=='all'?subIds():PROV.filter(p=>SVC[B.svc].re.test(p.n)).map(p=>p.id));
+  const one=async t=>{
+    const dk=t=='tv'?'first_air_date':'primary_release_date', q={watch_region:'FR',page:B.page};
+    if(!ids) q.with_watch_monetization_types='free|ads'; else{q.with_watch_monetization_types='flatrate'; q.with_watch_providers=ids.join('|')}
+    if(B.sort=='date'){q.sort_by=dk+'.desc'; q[dk+'.lte']=now}
+    else{q.sort_by=B.sort; if(B.sort=='vote_average.desc') q['vote_count.gte']=t=='tv'?200:500}
+    return {t,r:await api('/discover/'+t,q)};
+  };
+  try{
+    const R=await Promise.all(T.map(one));
+    if(id!=LDID) return;
+    const key=y=>B.sort=='popularity.desc'?(y.popularity||0):B.sort=='vote_average.desc'?(y.vote_average||0):(Date.parse(y.release_date||y.first_air_date||'')||0);
+    let L=R.flatMap(({t,r})=>r.results.map(y=>({y,t})));
+    if(T.length>1) L.sort((a,b)=>key(b.y)-key(a.y));
+    let O=L.map(({y,t})=>put(y,t)).filter(Boolean);
+    if(B.hide=='1') O=O.filter(o=>!done(o));
+    const K=new Set(B.items.map(o=>o.type+o.id)); O=O.filter(o=>!K.has(o.type+o.id));
+    if(B.grp=='genre') await genres().catch(()=>{});
+    B.items.push(...O);
+    if(reset&&!B.items.length) g.innerHTML='<p class="msg">Rien à afficher ici avec ces filtres.</p>';
+    else renderGrid(!reset&&O[0]?O[0].type+O[0].id:null);
+    g.style.minHeight=''; $('#more').innerHTML=R.some(({r})=>B.page<r.total_pages)?'<button id="more-b">Voir plus</button>':'';
+  }catch(e){if(id==LDID){g.innerHTML=`<p class="msg">${esc(e.message)}</p>`; g.style.minHeight=''}}
+}
+const encU=encodeURIComponent;
+const PL={'Netflix':t=>'https://www.netflix.com/search?q='+encU(t),'Amazon Prime Video':t=>'https://www.primevideo.com/search/?phrase='+encU(t)};
+const plink=(x,o,a)=>{
+  const f=PL[x.n], u=f?f(o.title):a.link; if(!u) return '';
+  return `<a class="pl" href="${esc(u)}" target="_blank" rel="noopener">${x.logo?`<img src="https://image.tmdb.org/t/p/w92${x.logo}" alt="">`:''}<span>${esc(x.n)}</span> \u2197</a>`;
+};
+const lg=(x,c)=>{const v=c||(/apple|hbo/i.test(x.n)?'v':''), k=v?` class="${v}"`:''; return x.logo?`<img${k} src="https://image.tmdb.org/t/p/w92${x.logo}" alt="${esc(x.n)}" title="${esc(x.n)}">`:`<b${k} title="${esc(x.n)}">${esc(x.n[0])}</b>`};
+let CINE=null;
+async function cineSets(){
+  if(CINE) return CINE;
+  const get=(p,q)=>api(p,{region:'FR',...q}).then(r=>r.results.map(x=>x.id)).catch(()=>[]);
+  const [a,b,c,d]=await Promise.all([get('/movie/now_playing',{page:1}),get('/movie/now_playing',{page:2}),get('/movie/upcoming',{page:1}),get('/movie/upcoming',{page:2})]);
+  const now=new Set([...a,...b]);
+  return CINE={now,soon:new Set([...c,...d].filter(id=>!now.has(id)))};
+}
+const bd=(a,o)=>{
+  const inc=a.sub.length||a.free.length, ot=a.other||[];
+  let t=a.sub.map(x=>lg(x)).join('')+(a.free.length?'<em>Gratuit</em>':'');
+  if(inc) return t;
+  t+=ot.map(x=>lg(x,'o')).join('');
+  if(o&&o.type=='movie'&&CINE&&CINE.now.has(o.id)) t+='<em class="p">Au cinéma</em>';
+  else if(o&&o.type=='movie'&&CINE&&CINE.soon.has(o.id)) t+='<em class="p">Bientôt</em>';
+  else if(ot.length) t+='<em class="p">Non coché</em>';
+  else if(a.pay) t+='<em class="p">Payant</em>';
+  else if(!(o&&isWatched(o))) t+='<em class="p">Indisponible</em>';
+  return t;
+};
+const IO=new IntersectionObserver(es=>es.forEach(e=>{
+  if(!e.isIntersecting) return;
+  IO.unobserve(e.target);
+  const c=e.target, o=IT[c.dataset.k]; if(!o) return;
+  paint(c,o);
+  if(o.type=='tv') tvInfo(o).then(i=>{const z=c.querySelector('.sn'); if(z&&i.n&&!c.dataset.keep) z.textContent=i.n+(i.n>1?' saisons':' saison'); paint(c,o)}).catch(()=>{});
+  avail(o).then(a=>{
+    if(c.dataset.x&&!(a.sub.length||a.free.length)){
+      keepPos(()=>{const r=c.parentElement; c.remove();
+      if(r&&r.id!='grid'&&!r.querySelector('.card')){const h=r.previousElementSibling; if(h&&h.tagName=='H2') h.remove(); r.remove()}},c);
+      return;
+    }
+    const z=c.querySelector('.bd'); if(z) z.innerHTML=bd(a,o);
+  }).catch(()=>{});
+}),{rootMargin:'600px'});
+function badges(){document.querySelectorAll('.card:not([data-b])').forEach(c=>{c.dataset.b=1; IO.observe(c)})}
+const MO=new MutationObserver(badges); MO.observe(V,{childList:true,subtree:true}); MO.observe($('#sres'),{childList:true,subtree:true});
+
+/* ---------- Recherche instantanée, tolérante aux fautes ---------- */
+const SR=$('#sr'), GM=$('#gm'); let SL=null, tm=null, sid=0;
+const norm=t=>(t||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9 ]/g,' ').replace(/\s+/g,' ').trim();
+function lev(a,b){
+  const m=a.length,n=b.length; if(!m) return n; if(!n) return m;
+  let p=Array.from({length:n+1},(_,j)=>j);
+  for(let i=1;i<=m;i++){const c=[i]; for(let j=1;j<=n;j++) c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]==b[j-1]?0:1)); p=c}
+  return p[n];
+}
+function sim(q,t){
+  q=norm(q); t=norm(t); if(!q||!t) return 0;
+  if(t==q) return 1;
+  const pre=t.slice(0,q.length);
+  let b=Math.max(1-lev(q,t)/Math.max(q.length,t.length), 0.95-lev(q,pre)/Math.max(q.length,pre.length));
+  if(t.includes(q)) b=Math.max(b,.9);
+  return b;
+}
+function variants(q){
+  const w=q.split(/\s+/), v=new Set([q]);
+  if(q.length>4) v.add(q.slice(0,Math.ceil(q.length*.7)));
+  if(w.length>1){v.add(w[0]); v.add(w[w.length-1])}
+  if(q.length>5) v.add(q.slice(0,3));
+  return [...v].filter(x=>x.length>1).slice(0,5);
+}
+function openS(){SL=document.activeElement; SR.style.top=document.querySelector('header').offsetHeight+'px'; SR.style.bottom=$('#bn').offsetHeight+'px'; clearTimeout(tm); sid++; $('#sq').value=''; $('#sres').innerHTML=''; SR.hidden=false; $('#sft').innerHTML=ftBar(); $('#sq').focus()}
+function closeS(){SR.hidden=true; if(SL&&document.contains(SL)) SL.focus()}
+async function runS(q){
+  const id=++sid, box=$('#sres'); q=q.trim();
+  if(q.length<2){box.innerHTML='<p class="msg">Tape au moins 2 lettres.</p>'; return}
+  try{
+    await provs();
+    const lists=await Promise.all(variants(q).map(v=>api('/search/multi',{query:v}).then(r=>r.results).catch(()=>[])));
+    if(id!=sid) return;
+    const m=new Map();
+    lists.flat().forEach(y=>{
+      const o=put(y); if(!o) return;
+      const sc=Math.max(sim(q,o.title),sim(q,y.original_title||y.original_name||'')), v=sc+Math.min((y.popularity||0)/300,.15), k=o.type+o.id;
+      if(!m.has(k)||m.get(k).v<v) m.set(k,{o,v,sc});
+    });
+    const L=[...m.values()].filter(x=>x.sc>.45).sort((a,b)=>b.v-a.v).slice(0,24);
+    await pool(L,async x=>{try{x.a=await avail(x.o)}catch(e){x.a=null}});
+    if(id!=sid) return;
+    const has=a=>a&&(a.sub.length||a.free.length);
+    const oth=a=>(a.other||[]).length;
+    await cineSets().catch(()=>{});
+    const inc=L.filter(x=>has(x.a)).map(x=>x.o), rest=L.filter(x=>!has(x.a)).map(x=>x.o);
+    box.innerHTML=(inc.length?row('Inclus dans tes abonnements ou gratuit',inc):'<p class="msg">Rien d\u2019inclus ou de gratuit pour cette recherche.</p>')+row('Autres résultats : payant, au cinéma, autres plateformes\u2026',rest)+(L.length?'':'<p class="msg">Aucun résultat proche.</p>');
+  }catch(e){if(id==sid) box.innerHTML=`<p class="msg">${esc(e.message)}</p>`}
+}
+$('#sbtn').onclick=()=>SR.hidden?openS():closeS();
+$('#gbtn').onclick=()=>{SR.hidden=true; GM.hidden=!GM.hidden}; $('#sx').onclick=closeS;
+$('#sq').addEventListener('input',()=>{clearTimeout(tm); tm=setTimeout(()=>runS($('#sq').value),350)});
+$('#sq').addEventListener('keydown',e=>{if(e.key=='Enter'){clearTimeout(tm); runS($('#sq').value)}});
+
+/* ---------- Import / export ---------- */
+function csv(t){
+  const l1=t.split('\n')[0], sep=(l1.match(/;/g)||[]).length>(l1.match(/,/g)||[]).length?';':',';
+  const rows=[]; let r=[], c='', q=false;
+  for(let i=0;i<t.length;i++){
+    const ch=t[i];
+    if(q){ if(ch=='"'){ if(t[i+1]=='"'){c+='"';i++} else q=false } else c+=ch }
+    else if(ch=='"') q=true;
+    else if(ch==sep){r.push(c);c=''}
+    else if(ch=='\n'){r.push(c);rows.push(r);r=[];c=''}
+    else if(ch!='\r') c+=ch;
+  }
+  if(c||r.length){r.push(c);rows.push(r)}
+  const h=(rows.shift()||[]).map(x=>x.trim().toLowerCase().replace(/^\ufeff/,''));
+  return rows.filter(x=>x.length>1||x[0]).map(x=>Object.fromEntries(h.map((k,i)=>[k,(x[i]||'').trim()])));
+}
+const dt=v=>{if(!v) return ''; const d=new Date(String(v).replace(' ','T')); return isNaN(d)?'':d.toISOString().slice(0,10)};
+const epn=r=>{const a=+(r.season_number||r.s_no||r.episode_season_number||r.season||r.seasonnumber||r['season number']||0), b=+(r.episode_number||r.ep_no||r.number||r.episode||r.episodenumber||r['episode number']||0); return a&&b?[a,b]:null};
+const pc=r=>{const k=Object.keys(r).find(k=>(/(episode|épisode|ep).*(watched|seen|vu)|(watched|seen|vu).*(episode|épisode|ep)/i.test(k))&&/^\d+$/.test(r[k])); return k?+r[k]:0};
+function ents(n,t){
+  const out=[];
+  if(/\.json$/i.test(n)){
+    const j=JSON.parse(t);
+    (Array.isArray(j)?j:Object.values(j||{}).filter(Array.isArray).flat()).forEach(x=>{const m=x.movie||x.show||x, ids=m.ids||{}; out.push({type:(x.show||m.type=='show'||/^(tv|show|series?)$/i.test(m.media_type||m.mediaType||''))?'tv':'movie',title:m.title||m.name,year:m.year,tmdb:ids.tmdb||m.tmdb_id||m.tmdbId,imdb:ids.imdb||m.imdb_id||m.imdbId,d:dt(x.watched_at),epRow:!!x.episode,ep:x.episode?[x.episode.season,x.episode.number]:null})});
+  }else if(/\.csv$/i.test(n)){
+    csv(t).forEach(r=>{
+      if(r.key&&r.s_id){ if(/^(re)?watch-episode-/.test(r.key)) out.push({type:'tv',tvdb:r.s_id,epRow:true,ep:epn(r),d:dt(r.created_at||r.updated_at||r.watched_at)}); return }
+      const g=(...k)=>{for(const x of k) if(r[x]) return r[x]; return ''};
+      const tv=g('tv_show_name','series_name','show_name','show_title','series_title','series','show','série','serie'), title=tv||g('movie_name','title','name','titre','original_title','movie');
+      const ty=g('title type','media_type','mediatype','media type','type','kind'), e2=epn(r), isEp=!!e2||/episode|épisode/i.test(ty);
+      const isTv=!!tv||isEp||/series|s[ée]rie|tv|show/i.test(ty);
+      const id=v=>/^\d+$/.test(v)?v:'', imdb=isEp?g('show_imdb_id','series_imdb_id'):[g('imdb_id','imdbid','imdb','imdb id'),r.const||''].find(v=>/^tt\d+$/.test(v))||'';
+      const mb='first_watched_at' in r||'rated_at' in r||'watchlisted_at' in r||'favorited_at' in r||'collected_at' in r||'added_at' in r; /* Moviebase : sur les lignes d'épisode, tmdb_id/tvdb_id/imdb_id sont ceux de la série */
+      const sid=isEp&&!mb, tmdb=id(sid?g('show_tmdb_id','tmdb_show_id','series_tmdb_id'):g('tmdb_id','tmdbid','tmdb','tmdb id')), tvdb=isTv?id(sid?g('show_tvdb_id','tvdb_show_id','series_tvdb_id'):g('tvdb_id','tvdbid','tvdb','tvdb id')):'';
+      const imdb2=isEp&&mb&&/^tt\d+$/.test(r.imdb_id||'')?r.imdb_id:imdb, n10=+g('rating_10');
+      if(title||imdb2||tmdb||tvdb) out.push({type:isTv?'tv':'movie',title,year:g('year','année','release_year'),imdb:imdb2,tmdb,tvdb,nt:!e2&&n10>0?Math.round(Math.min(10,n10)*2)/2:0,rv:(()=>{const w=g('watched_dates').split('|').map(dt).filter(Boolean).sort(), n=Math.max(+g('plays')||0,w.length); return n>1?[...w.slice(1),...Array(Math.max(0,n-w.length)).fill('?')].slice(0,n-1):null})(),epRow:!!tv||isEp,cnt0:pc(r),ep:e2,d:dt(g('date rated','watched date','watched_at','watched_date','date watched','date_watched','last_watched_at','created_at','updated_at','date'))});
+    });
+  }else t.split(/\r?\n/).map(x=>x.trim()).filter(Boolean).forEach(x=>out.push({type:'multi',title:x}));
+  return out;
+}
+async function resolve(e){
+  try{
+    if(e.tmdb&&e.type!='multi') return put(await api(`/${e.type}/${e.tmdb}`),e.type);
+    if(e.tvdb||e.imdb){
+      const r=await api('/find/'+(e.tvdb||e.imdb),{external_source:e.tvdb?'tvdb_id':'imdb_id'});
+      const x=r.tv_results[0]||r.movie_results[0];
+      if(x) return put(x,r.tv_results[0]?'tv':'movie');
+    }
+    if(e.title){
+      const y=e.year&&e.type!='multi'?{[e.type=='tv'?'first_air_date_year':'year']:e.year}:{};
+      const r=await api('/search/'+(e.type=='multi'?'multi':e.type),{query:e.title,...y});
+      const x=r.results.find(z=>e.type!='multi'||z.media_type=='movie'||z.media_type=='tv');
+      if(x) return put(x,e.type);
+    }
+  }catch(x){}
+  return null;
+}
+const syncList=o=>{const p=prog(o); if(!p) return; for(const n of ['todo','doing','seen']) S.l[n]=S.l[n].filter(x=>x.type+x.id!=o.type+o.id); S.l[p.p>=1?'seen':'doing'].push(o)};
+const suspect=id=>!!S.dflt[id]||(hasEp({id})&&!S.wd['t'+id]);
+function resetTv(id){S.ep[id]={}; rwDel('t'+id); delete S.dflt[id]; delete S.stop['t'+id]; delete S.uf['t'+id]; cleanLists()}
+let RBO=false;
+function repairBox(){
+  const z=$('#rbox'); if(!z) return;
+  const ids=Object.keys(S.ep).filter(suspect);
+  if(!ids.length){z.innerHTML=''; return}
+  const cnt=id=>Object.values(S.ep[id]).reduce((n,a)=>n+a.length,0);
+  z.innerHTML=`<details class="dp" id="rbd"${RBO?' open':''}><summary>Séries à vérifier (${ids.length})</summary><p class="msg">Ces séries ont été cochées sans que le fichier indique ce que tu as réellement vu, ou sans date de visionnage. Remets à zéro celles que tu n\u2019as pas regardées en entier.</p><div class="acts"><button id="rzall">Tout remettre à zéro</button></div>`+ids.map(id=>`<div class="rep"><span>${esc(serName(id))} <small>${plur(cnt(id),'épisode')} coché${cnt(id)>1?'s':''}</small></span><button class="sbt" data-rz="${id}">Remettre à zéro</button><button class="sbt" data-rk="${id}">C\u2019est bon</button></div>`).join('')+'</details>'; $('#rbd').ontoggle=e=>{RBO=e.target.open};
+}
+async function applyTv(o,e,tvm){
+  const toTodo=()=>{if(!hasEp(o)&&!S.l.todo.some(x=>x.type=='tv'&&x.id==o.id)){S.l.todo.push(o); S.ad['t'+o.id]=Date.now()}};
+  if(e.todo){toTodo(); return 'todo'}
+  const i=await tvInfo(o), ss=[...i.ss].sort((a,b)=>a.n-b.n), ep=S.ep[o.id]=S.ep[o.id]||{};
+  let added=0, how='detail';
+  const add=(s,k)=>{const a=ep[s]=ep[s]||[]; if(!a.includes(k)){a.push(k); added++}};
+  const fill=n=>{for(const x of ss) for(let k=1;k<=x.a&&n>0;k++,n--) add(x.n,k)};
+  (e.eps||[]).forEach(([a,k])=>{const x=ss.find(y=>y.n==a); if(x&&k<=x.a) add(a,k)});
+  if(!added){
+    const n=(e.eps&&e.eps.length)||e.cnt;
+    if(n){fill(n); how='count'}
+    else if(tvm=='all'){S.dflt[o.id]=1; fill(1e9); how='all'}
+    else if(tvm=='first'){S.dflt[o.id]=1; fill(1); how='first'}
+    else{toTodo(); return 'todo'}
+  }
+  syncList(o); return how;
+}
+async function migrate(){
+  if(S.mig) return;
+  const L=S.l.seen.filter(o=>o.type=='tv'&&!S.ep[o.id]);
+  await pool(L,async o=>{try{await tvInfo(o); S.ep[o.id]=allEps(o); S.dflt[o.id]=1; syncList(o)}catch(e){}},4);
+  S.mig=1; if(L.length) save(); else persist();
+}
+async function imp(files){
+  const st=$('#st'); let E=[], own=0; const D=[], dg=()=>D.length?'<br>'+D.map(esc).join('<br>'):'';
+  const mode=(document.querySelector('input[name=imode]:checked')||{}).value||'auto', tvm=(document.querySelector('input[name=itv]:checked')||{}).value||'first';
+  for(const f of files){
+    try{
+      if(!/\.(csv|json|txt)$/i.test(f.name)){D.push(f.name+' : format non pris en charge, CSV, JSON ou TXT attendu'+(/\.zip$/i.test(f.name)?' (décompresse l\u2019archive d\u2019abord)':'')); continue}
+      const t=await f.text();
+      if(/\.json$/i.test(f.name)){
+        const j=JSON.parse(t);
+        if(j.app=='ma-tele'&&j.l){ Object.assign(S.ep,j.ep||{}); Object.assign(S.wd,j.wd||{}); Object.assign(S.nt,j.nt||{}); Object.assign(S.wt,j.wt||{}); Object.assign(S.stop,j.stop||{}); Object.assign(S.uf,j.uf||{}); Object.assign(S.ad,j.ad||{}); Object.assign(S.rw,j.rw||{}); if(j.svc&&j.svc.length) S.svc=j.svc; for(const a in j.l) j.l[a].forEach(o=>{IT[o.type+o.id]=o; if(!(S.l[a]||[]).some(x=>x.type+x.id==o.type+o.id)){(S.l[a]=S.l[a]||[]).push(o); own++}}); continue }
+      }
+      if(/^(people|notes|hidden)\b.*\.csv$/i.test(f.name)){D.push(f.name+' : ignoré (ne contient pas de visionnages)'); continue}
+      const md=mode=='auto'?(/watchlist|wishlist|favou?ri|a[-_ ]?voir|to[-_ ]?watch|envies|^lists?\b|collection/i.test(f.name)?'todo':'seen'):mode;
+      const n0=E.length; ents(f.name,t).forEach(x=>{x.todo=md=='todo'; E.push(x)});
+      const nf=E.length-n0, nt=E.slice(n0).filter(x=>x.type=='tv').length;
+      D.push(nf?`${f.name} : ${nf} ligne(s) reconnue(s), dont ${nt} de séries${md=='todo'?' (rangées dans « À regarder »)':''}`:`${f.name} : aucune ligne reconnue`+(/\.csv$/i.test(f.name)?` (colonnes : ${t.split('\n')[0].replace(/^\ufeff/,'').slice(0,150)})`:''));
+    }catch(err){D.push(f.name+' : fichier illisible ('+err.message+')')}
+  }
+  const mp=new Map();
+  for(const e of E){
+    const k=e.type+(e.tmdb||e.tvdb||e.imdb||(e.title||'').toLowerCase()), m=mp.get(k);
+    if(!m) mp.set(k,{...e,eps:e.ep?[e.ep]:[],cnt:(e.cnt0||0)+(e.epRow&&!e.ep?1:0),d:e.d||'',rv:e.rv?{[e.ep?e.ep.join(':'):'']:e.rv}:{}});
+    else{ if(e.rv) m.rv[e.ep?e.ep.join(':'):'']=e.rv; if(e.nt&&!m.nt) m.nt=e.nt; if(e.ep) m.eps.push(e.ep); else if(e.epRow) m.cnt++; if(e.cnt0) m.cnt=Math.max(m.cnt,e.cnt0); if(!e.todo) m.todo=false; if(e.d&&e.d>m.d) m.d=e.d }
+  }
+  E=[...mp.values()];
+  if(!E.length&&!own){st.innerHTML='Aucun titre reconnu dans ces fichiers.'+dg(); return}
+  let ok=0, i=0; const ko=[], c2={fv:0,fa:0,sd:0,s1:0,sa:0,sr:0};
+  const W=async()=>{
+    while(i<E.length){
+      const e=E[i++], o=await resolve(e);
+      if(o){
+        if(o.type=='tv'){ try{const h=await applyTv(o,e,tvm); ok++; if(h=='detail'||h=='count') c2.sd++; else if(h=='first') c2.s1++; else if(h=='all') c2.sa++; else c2.sr++}catch(err){ko.push(o.title)} }
+        else if(e.todo){ if(!S.l.seen.some(x=>x.type==o.type&&x.id==o.id)&&!S.l.todo.some(x=>x.type==o.type&&x.id==o.id)){S.l.todo.push(o); S.ad['m'+o.id]=Date.now()} c2.fa++; ok++ }
+        else{ S.l.todo=S.l.todo.filter(x=>!(x.type==o.type&&x.id==o.id)); if(!S.l.seen.some(x=>x.type==o.type&&x.id==o.id)) S.l.seen.push(o); c2.fv++; ok++ }
+        const wk=(o.type=='tv'?'t':'m')+o.id; if(e.d&&!e.todo&&(!S.wd[wk]||e.d>S.wd[wk])) S.wd[wk]=e.d;
+        if(e.nt&&!S.nt[wk]) S.nt[wk]=e.nt;
+        if(!e.todo) for(const [q,v] of Object.entries(e.rv||{})){const [sn,en]=q.split(':'), rk=o.type=='movie'?'m'+o.id:(q&&((S.ep[o.id]||{})[sn]||[]).includes(+en)?`t${o.id}:${q}`:''); if(rk&&(o.type=='tv'||!q)&&v.length>rwc(rk)) S.rw[rk]=v}
+        if(e.d&&!e.todo){const ts=Date.parse(e.d); if(ts&&ts>(S.wt[wk]||0)) S.wt[wk]=ts}
+      }
+      else ko.push(e.title||e.tvdb||e.imdb);
+      st.textContent=`Import en cours\u2026 ${i}/${E.length}`;
+    }
+  };
+  await Promise.all(Array.from({length:6},W));
+  save();
+  const bits=[];
+  if(c2.fv) bits.push(plur(c2.fv,'film')+' coché'+(c2.fv>1?'s':'')+' comme vu'+(c2.fv>1?'s':''));
+  if(c2.fa) bits.push(plur(c2.fa,'film')+' ajouté'+(c2.fa>1?'s':'')+' à « À regarder »');
+  if(c2.sd) bits.push(plur(c2.sd,'série')+' avec les épisodes indiqués dans le fichier');
+  if(c2.s1) bits.push(plur(c2.s1,'série')+' sans détail : premier épisode seulement');
+  if(c2.sa) bits.push(plur(c2.sa,'série')+' sans détail : cochée'+(c2.sa>1?'s':'')+' en entier');
+  if(c2.sr) bits.push(plur(c2.sr,'série')+' ajoutée'+(c2.sr>1?'s':'')+' à « À regarder »');
+  st.innerHTML=`<span class="ok">${ok} titre(s) importé(s)${own?`, ${own} repris d\u2019une sauvegarde`:''}.</span> ${bits.join(' \u00b7 ')}.`+(ko.length?` ${ko.length} non reconnu(s) sur TMDB : ${esc(ko.slice(0,30).join(', '))}${ko.length>30?'\u2026':''}.`:'')+dg();
+  repairBox();
+}
+function exp(){
+  const b=new Blob([JSON.stringify({app:'ma-tele',l:S.l,ep:S.ep,wd:S.wd,nt:S.nt,wt:S.wt,stop:S.stop,uf:S.uf,ad:S.ad,rw:S.rw,svc:S.svc})],{type:'application/json'}), a=document.createElement('a');
+  a.href=URL.createObjectURL(b); a.download='ma-tele-donnees.json'; a.click();
+}
+function showReset(){
+  POPK='reset'; POP.hidden=false;
+  POP.innerHTML=`<div class="pbx"><p><b>Tout effacer ?</b></p><p>Listes, épisodes vus, notes et dates seront supprimés, ici et sur les appareils synchronisés. <b>Irréversible</b> : exporte ta liste avant.</p><input id="rsw" placeholder="Tape EFFACER" autocomplete="off"><div class="acts"><button id="rsok" data-rsok="1" disabled>Tout effacer</button><button data-rscn="1">Annuler</button></div></div>`;
+  const i=$('#rsw'), b=$('#rsok'); i.oninput=()=>{b.disabled=i.value.trim().toUpperCase()!='EFFACER'}; i.focus();
+}
+function resetAll(){
+  S.l={todo:[],doing:[],seen:[],liked:[]};
+  for(const k of ['ep','wd','wt','nt','stop','uf','ad','dflt','rt','tc','rel','er','rw']) S[k]={};
+  for(const o of [IT,TI,SD,AV]) for(const k in o) delete o[k];
+  UP=[]; save();
+}
+function imports(){
+  V.innerHTML=`<h1>Importer mes titres déjà vus</h1>
+  <details class="dp"><summary>Formats acceptés et aide</summary><p class="msg">Choisis les fichiers exportés depuis ton ancienne appli. TV Time : décompresse l\u2019archive, puis prends tracking-prod-records-v2.csv (séries) et tracking-prod-records.csv (films). Formats acceptés : CSV (TV Time, IMDb, Letterboxd, liste Titre/Année), JSON (Trakt) et TXT (un titre par ligne). Les films sont cochés comme vus. Pour les séries, les épisodes vus sont cochés (ou toutes les saisons déjà diffusées si le fichier ne donne que la série). La date de visionnage est reprise quand le fichier la contient.</p></details>
+  <details class="dp"><summary>Options d'import</summary><div class="opts"><p class="msg"><b>Que contiennent ces fichiers ?</b></p>
+  <label><input type="radio" name="imode" value="auto" checked> Automatique (« watchlist » ou « favoris » dans le nom = à regarder)</label>
+  <label><input type="radio" name="imode" value="seen"> Des contenus déjà vus</label>
+  <label><input type="radio" name="imode" value="todo"> Une liste « à regarder » (watchlist, favoris)</label>
+  <p class="msg"><b>Séries dont le fichier n\u2019indique pas les épisodes vus :</b></p>
+  <label><input type="radio" name="itv" value="first" checked> Cocher uniquement le premier épisode</label>
+  <label><input type="radio" name="itv" value="none"> Ne rien cocher : les ajouter à « À regarder »</label>
+  <label><input type="radio" name="itv" value="all"> Tout cocher (série entièrement vue)</label></div></details>
+  <div class="keyrow"><input id="f" type="file" multiple accept=".csv,.json,.txt"><button id="fgo">Importer</button></div>
+  <p id="st" class="msg"></p><div id="rbox"></div>
+  <details class="dp"><summary>Sauvegarde</summary><div class="acts"><button id="fexp">Exporter ma liste</button></div></details>
+  <details class="dp"><summary>Synchronisation entre appareils</summary><div id="sybox"></div></details>
+  <details class="dp danger"><summary>Remise à zéro</summary><p class="msg">Efface toutes tes listes, épisodes vus, notes et dates. Action irréversible.</p><div class="acts"><button id="rstbtn" class="dgr">Tout effacer…</button></div></details>`;
+  $('#fgo').onclick=()=>{const f=$('#f').files; if(f.length) imp([...f]); else $('#st').textContent='Choisis d\u2019abord un fichier.'};
+  $('#fexp').onclick=exp; syBox(); repairBox(); $('#f').focus();
+}
+
+/* ---------- Synchronisation en ligne (jsonblob.com), chiffrée avec la clé TMDB ---------- */
+const PV={jb:{n:'jsonblob',base:'https://jsonblob.com/api/jsonBlob'}};
+const GH='https://api.github.com/gists', GHF='appli-suivi-film-series.json';
+const ghH=()=>({Authorization:'Bearer '+S.ghToken,Accept:'application/vnd.github+json'});
+const sparse=c=>{const m=String(c).trim().match(/^(jb|gh):(.+)$/i); return m?{p:m[1].toLowerCase(),id:m[2]}:{p:'gh',id:String(c).trim()}};
+const surl=()=>{const {p,id}=sparse(S.syncId); return PV[p].base+'/'+id};
+const normCode=t=>{t=String(t).trim().replace(/^[\"'`]+|[\"'`]+$/g,'').replace(/\s+/g,''); if(/^(jb|gh):/i.test(t)) return t.replace(/^(jb|gh):/i,m=>m.toLowerCase()); const last=t.replace(/\?.*$/,'').replace(/\/+$/,'').split('/').pop()||''; return /jsonblob/i.test(t)?'jb:'+last:'gh:'+last};
+const friendly=e=>e&&e.message=='Failed to fetch'?'Service de synchronisation injoignable (réseau, VPN ou bloqueur de publicités ?)':(e&&e.message)||'Erreur inconnue';
+let SYING=false, SYQ=false, SYT=0, CK=null;
+const toB64=buf=>{const a=new Uint8Array(buf); let t=''; for(let i=0;i<a.length;i+=8192) t+=String.fromCharCode.apply(null,a.subarray(i,i+8192)); return btoa(t)};
+const fromB64=t=>Uint8Array.from(atob(t),c=>c.charCodeAt(0));
+async function ckey(){
+  if(!(globalThis.crypto&&crypto.subtle)) throw new Error('Chiffrement indisponible : ouvre le fichier dans Chrome ou Edge.');
+  const base=await crypto.subtle.importKey('raw',new TextEncoder().encode(S.key),'PBKDF2',false,['deriveKey']);
+  return crypto.subtle.deriveKey({name:'PBKDF2',salt:new TextEncoder().encode('appli-suivi-film-series-v1'),iterations:100000,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['encrypt','decrypt']);
+}
+const getK=()=>(CK&&CK.k===S.key)?CK.p:(CK={k:S.key,p:ckey()}).p;
+async function enc(obj){
+  const k=await getK(), iv=crypto.getRandomValues(new Uint8Array(12));
+  const ct=await crypto.subtle.encrypt({name:'AES-GCM',iv},k,new TextEncoder().encode(JSON.stringify(obj)));
+  return {v:1,iv:toB64(iv),ct:toB64(ct)};
+}
+async function dec(env){
+  try{
+    const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:fromB64(env.iv)},await getK(),fromB64(env.ct));
+    return JSON.parse(new TextDecoder().decode(pt));
+  }catch(e){throw new Error('Données de synchro illisibles : la clé TMDB doit être la même sur tous les appareils.')}
+}
+/* ---------- Cohérence listes / épisodes et mise à jour en direct ---------- */
+const hasEp=o=>Object.values(S.ep[o.id]||{}).some(a=>a.length>0);
+const isWatched=o=>o.type=='movie'?S.l.seen.some(x=>x.type=='movie'&&x.id==o.id):(hasEp(o)||(!S.ep[o.id]&&S.l.seen.some(x=>x.type=='tv'&&x.id==o.id)));
+/* Retiré des favoris (S.uf) : masqué des sections, couleur neutre. Arrêté (S.stop) : rouge. */
+const off=o=>!!(S.stop[wk(o)]||S.uf[wk(o)]);
+const isFollowed=o=>o.type=='movie'?(S.l.todo.some(x=>x.type=='movie'&&x.id==o.id)&&!S.l.seen.some(x=>x.type=='movie'&&x.id==o.id)):(!off(o)&&(S.l.todo.some(x=>x.type=='tv'&&x.id==o.id)||(hasEp(o)&&(S.l.doing.some(x=>x.type=='tv'&&x.id==o.id)||(S.l.seen.some(x=>x.type=='tv'&&x.id==o.id)&&(q=>q&&q.c=='g')(prog(o)))))));
+function toggleFollow(k){
+  const o=IT[k]; if(!o) return; const w=wk(o);
+  if(o.type=='tv'&&hasEp(o)){ if(S.stop[w]||S.uf[w]){delete S.stop[w]; delete S.uf[w]} else S.uf[w]=Date.now() }
+  else{
+    const i=S.l.todo.findIndex(x=>x.type==o.type&&x.id==o.id);
+    if(i<0){S.l.todo.push(o); S.ad[w]=Date.now()} else S.l.todo.splice(i,1);
+  }
+  save(); liveRefresh();
+}
+function placeTv(o){
+  const e=S.ep[o.id]||{}, c=S.tc[o.id], W=Object.values(e).reduce((n,a)=>n+a.length,0);
+  for(const n of ['doing','seen']) S.l[n]=S.l[n].filter(x=>!(x.type=='tv'&&x.id==o.id));
+  if(!W) return;
+  S.l.todo=S.l.todo.filter(x=>!(x.type=='tv'&&x.id==o.id));
+  let full=false;
+  if(c){const A=Object.values(c.a).reduce((x,y)=>x+y,0); let w=0; for(const sn in c.a) w+=(e[sn]||[]).filter(k=>k<=c.a[sn]).length; full=A>0&&w>=A}
+  S.l[full?'seen':'doing'].push(o);
+}
+function cleanLists(){
+  S.l.doing=S.l.doing.filter(o=>o.type!='tv'||hasEp(o));
+  S.l.seen=S.l.seen.filter(o=>o.type!='tv'||hasEp(o)||!S.ep[o.id]);
+}
+const byAdd=L=>L.map((o,i)=>[o,i]).sort((a,b)=>((S.ad[wk(b[0])]||0)-(S.ad[wk(a[0])]||0))||(b[1]-a[1])).map(x=>x[0]);
+const startedL=()=>byLast(S.l.doing.filter(o=>o.type=='tv'&&hasEp(o)&&!off(o)));
+let UP=[];
+const fmtD=d=>new Date(d+'T12:00:00').toLocaleDateString('fr-FR',{day:'numeric',month:'short',year:'numeric'});
+const dl=d=>{const n=Math.max(0,Math.round((Date.parse(d)-Date.parse(dnow()))/864e5)); return n+(n>1?' jours':' jour')};
+const upOK=o=>{const t=S.l.todo.some(x=>x.type==o.type&&x.id==o.id); return o.type=='tv'?((hasEp(o)&&!off(o))||(t&&!(hasEp(o)&&off(o)))):(t&&!S.l.seen.some(x=>x.type=='movie'&&x.id==o.id))};
+const upCard=u=>card(u.o).replace(/<span class="sn">[^<]*<\/span>/,`<span class="sn up">${esc(u.l)} - ${dl(u.d)} (${u.d})</span>`).replace('class="card"','class="card" data-keep="1"');
+const upRow=()=>{const L=UP.filter(u=>(FT=='all'||u.o.type==FT)&&upOK(u.o)); return L.length?`<h2>Prochaines sorties <small class="xl">séries que tu suis et films à regarder, toutes plateformes</small></h2><div class="row">${L.map(upCard).join('')}</div>`:''};
+async function loadUp(){
+  const t=dnow(), seen=new Set(), cand=[];
+  for(const o of Object.values(S.l).flat()){const k=wk(o); if(seen.has(k)) continue; seen.add(k); if(upOK(o)) cand.push(o)}
+  const out=[];
+  await pool(cand,async o=>{
+    try{
+      if(o.type=='tv'){const i=await tvInfo(o); if(i.nx&&i.nx.d>=t) out.push({o,d:i.nx.d,l:`S${i.nx.s}.E${i.nx.e}`}); else if(!i.nx&&i.fa&&i.fa>t) out.push({o,d:i.fa,l:'Nouvelle série'})}
+      else{
+        const c=S.rel[o.id]; let d;
+        if(c&&c.ts>Date.now()-864e5) d=c.d; else{const x=await api('/movie/'+o.id); d=x.release_date||''; S.rel[o.id]={d,ts:Date.now()}}
+        if(d&&d>t) out.push({o,d,l:'Sortie'});
+      }
+    }catch(e){}
+  },6);
+  out.sort((a,b)=>a.d.localeCompare(b.d)); UP=out; lazySave();
+  await cineSets().catch(()=>{});
+  const z=$('#hl'); if(z&&CURT=='home') keepPos(()=>{z.innerHTML=homeLists()});
+}
+const homeLists=()=>{
+  const ts=byAdd(S.l.todo.filter(o=>o.type=='tv'&&!hasEp(o))), tm=byAdd(S.l.todo.filter(o=>o.type=='movie'&&!S.l.seen.some(x=>x.type=='movie'&&x.id==o.id)));
+  return row('Reprendre la lecture',startedL())+upRow()+row('Séries à regarder',ts)+row('Films à regarder',tm)+((startedL().length||ts.length||tm.length)?'':'<p class="msg">Rien à afficher pour l\u2019instant. Ajoute des titres avec « À regarder » depuis le Catalogue ou la recherche.</p>');
+};
+function keepPos(fn,ex){
+  const y=scrollY; if(y<=0){fn(); return}
+  const all=[...document.querySelectorAll('#view .card[data-k]')].filter(e=>e!==ex), a=all.find(e=>e.getBoundingClientRect().bottom>0);
+  const k=a&&a.dataset.k, n=a?all.filter(e=>e.dataset.k==k).indexOf(a):0, t=a?a.getBoundingClientRect().top:0;
+  fn();
+  const b=k&&[...document.querySelectorAll(`#view .card[data-k="${k}"]`)][n];
+  scrollTo(0,b?scrollY+b.getBoundingClientRect().top-t:y);
+}
+function liveRefresh(){
+  refreshBars();
+  if(CURT=='home'){const z=$('#hl'); if(z) keepPos(()=>{z.innerHTML=homeLists()}); renderTime(); loadUp()}
+  else if(CURT=='list') list();
+  else if(CURT=='history') history();
+  else if(CURT=='browse'&&$('#grid')){
+    if(B.hide=='2') loadSeen(true);
+    else{ if(B.hide=='1') B.items=B.items.filter(o=>!done(o)); renderGrid() }
+  }
+}
+const srt=o=>Object.fromEntries(Object.keys(o).sort().map(k=>[k,o[k]]));
+function snap(){
+  const l={}, it={};
+  for(const n of ['todo','doing','seen']) for(const o of S.l[n]) if(!(o.type=='tv'&&n!='todo')) l[wk(o)]=[n,o];
+  const ep=new Set(); for(const id in S.ep) for(const sn in S.ep[id]) for(const e of S.ep[id][sn]) ep.add(id+':'+sn+':'+e);
+  for(const o of Object.values(S.l).flat()) if(o.type=='tv'&&hasEp(o)) it[wk(o)]=o;
+  return {l,it,ep,wd:{...S.wd},wt:{...S.wt},nt:{...S.nt},stop:{...S.stop},uf:{...S.uf},ad:{...S.ad},svc:new Set(S.svc||[]),nm:S.sn?{n:S.sn}:{},rw:Object.fromEntries(Object.entries(S.rw).filter(([k,v])=>v.length).map(([k,v])=>[k,v.join(',')]))};
+}
+const slim=o=>({id:o.id,type:o.type,title:o.title,year:o.year,poster:o.poster,g:o.g});
+function toPayload(m){
+  const l={}; for(const k of Object.keys(m.l).sort()){const [n,o]=m.l[k]; l[k]=[n,slim(o)]}
+  const it={}; for(const k of Object.keys(m.it).sort()) it[k]=slim(m.it[k]);
+  return {v:2,l,it,ep:[...m.ep].sort(),wd:srt(m.wd),wt:srt(m.wt),nt:srt(m.nt),stop:srt(m.stop),uf:srt(m.uf||{}),ad:srt(m.ad),svc:[...m.svc].sort(),nm:srt(m.nm||{}),rw:srt(m.rw||{})};
+}
+function fromPayload(p){
+  const l={}, it={...(p.it||{})};
+  for(const k in (p.l||{})){const [n,o]=p.l[k]; if(o.type=='tv'&&n!='todo') it[k]=o; else l[k]=[n,o]}
+  return {l,it,ep:new Set(p.ep||[]),wd:p.wd||{},wt:p.wt||{},nt:p.nt||{},stop:p.stop||{},uf:p.uf||{},ad:p.ad||{},svc:new Set(p.svc||[]),nm:p.nm||{},rw:p.rw||{}};
+}
+function mergeSet(b,a,c){
+  const out=new Set(b);
+  for(const x of a) if(!b.has(x)) out.add(x);
+  for(const x of c) if(!b.has(x)) out.add(x);
+  for(const x of b) if(!a.has(x)||!c.has(x)) out.delete(x);
+  return out;
+}
+function mergeMap(b,a,c,eq=(x,y)=>x===y){
+  const out={};
+  for(const k of new Set([...Object.keys(b),...Object.keys(a),...Object.keys(c)])){
+    const hb=k in b, ha=k in a, hc=k in c;
+    const la=hb?!(ha&&eq(a[k],b[k])):ha, lc=hb?!(hc&&eq(c[k],b[k])):hc;
+    let has,v;
+    if(la){has=ha; v=a[k]} else if(lc){has=hc; v=c[k]} else {has=hb; v=b[k]}
+    if(has) out[k]=v;
+  }
+  return out;
+}
+const mergeAll=(b,a,c)=>({l:mergeMap(b.l,a.l,c.l,(x,y)=>x[0]===y[0]),it:mergeMap(b.it,a.it,c.it,()=>true),ep:mergeSet(b.ep,a.ep,c.ep),wd:mergeMap(b.wd,a.wd,c.wd),wt:mergeMap(b.wt,a.wt,c.wt),nt:mergeMap(b.nt,a.nt,c.nt),stop:mergeMap(b.stop,a.stop,c.stop),uf:mergeMap(b.uf||{},a.uf||{},c.uf||{}),ad:mergeMap(b.ad,a.ad,c.ad),svc:mergeSet(b.svc,a.svc,c.svc),nm:mergeMap(b.nm||{},a.nm||{},c.nm||{}),rw:mergeMap(b.rw||{},a.rw||{},c.rw||{})});
+function applyM(m){
+  const old=new Map(); Object.values(S.l).flat().forEach(o=>old.set(wk(o),o));
+  const L={todo:[],doing:[],seen:[],liked:S.l.liked||[]};
+  for(const [k,[n,o]] of Object.entries(m.l)){const it=old.get(k)||o; L[n].push(it); IT[it.type+it.id]=it}
+  const ep={};
+  for(const x of m.ep){const [id,sn,e]=x.split(':'); if(!(+e>0)) continue; ep[id]=ep[id]||{}; ep[id][sn]=ep[id][sn]||[]; ep[id][sn].push(+e)}
+  for(const id in ep) for(const sn in ep[id]) ep[id][sn].sort((a,b)=>a-b);
+  S.l=L; S.ep=ep; S.wd=m.wd; S.wt=m.wt; S.nt=m.nt; S.stop=m.stop; S.uf=m.uf||{}; S.ad=m.ad; if(m.svc.size) S.svc=[...m.svc]; S.sn=(m.nm&&m.nm.n)||''; showSn(); S.rw=Object.fromEntries(Object.entries(m.rw||{}).map(([k,v])=>[k,String(v).split(',')]));
+  for(const [k,o0] of Object.entries(m.it)){
+    if(!ep[k.slice(1)]) continue;
+    const o=old.get(k)||o0; IT[o.type+o.id]=o; placeTv(o);
+    if(!S.tc[o.id]) tvInfo(o).then(()=>{placeTv(o); persist(); liveRefresh()}).catch(()=>{});
+  }
+  cleanLists();
+}
+const canon=m=>JSON.stringify(toPayload(m));
+const ghErr=r=>r.status==401?'Jeton GitHub refusé : vérifie qu\u2019il est copié en entier et qu\u2019il a la permission « gist ».':r.status==403?'GitHub a refusé la demande (limite atteinte ou jeton insuffisant).':r.status==404?'Code de synchronisation introuvable (le gist a peut-être été supprimé).':'GitHub : erreur '+r.status;
+async function sget(){
+  const {p,id}=sparse(S.syncId);
+  if(p=='gh'){
+    const r=await fetch(GH+'/'+id,{headers:ghH(),cache:'no-store'});
+    if(!r.ok) throw new Error(ghErr(r));
+    const g=await r.json(), f=(g.files||{})[GHF]||Object.values(g.files||{})[0];
+    if(!f) return {};
+    let t=f.content; if(f.truncated||t==null){const q=await fetch(f.raw_url,{cache:'no-store'}); if(!q.ok) throw new Error('GitHub : lecture des données impossible ('+q.status+')'); t=await q.text()}
+    try{return JSON.parse(t)}catch(e){throw new Error('Données de synchro abîmées sur GitHub : synchro suspendue.')}
+  }
+  const r=await fetch(surl(),{cache:'no-store'});
+  if(r.status==404) throw new Error('Code de synchronisation introuvable (le stockage a peut-être été supprimé).');
+  if(!r.ok) throw new Error('Synchronisation : erreur '+r.status);
+  return r.json();
+}
+async function sput(env){
+  const {p,id}=sparse(S.syncId);
+  if(p=='gh'){
+    const r=await fetch(GH+'/'+id,{method:'PATCH',headers:{...ghH(),'Content-Type':'application/json'},body:JSON.stringify({files:{[GHF]:{content:JSON.stringify(env)}}})});
+    if(!r.ok) throw new Error(ghErr(r));
+    return;
+  }
+  const r=await fetch(surl(),{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(env)});
+  if(!r.ok) throw new Error('Synchronisation : envoi refusé ('+r.status+')');
+}
+function setSy(st,msg){
+  const z=$('#sy'); if(z){
+    if(!S.syncId) z.textContent=''; else{z.textContent=st=='ok'?'\u2601 \u2713':st=='err'?'\u2601 \u26A0':'\u2601 \u2026'; z.title=st=='err'?(msg||'Erreur de synchronisation'):st=='ok'?'Données synchronisées':'Synchronisation en cours'}
+  }
+  const t=$('#sst'); if(t&&st=='err') t.textContent=msg||'';
+}
+function showSn(){const z=$('#sn'); if(z){z.textContent=S.sn||''; z.title=S.sn?'Session : '+S.sn:''}}
+function schedSync(){ if(!S.syncId) return; clearTimeout(SYT); SYT=setTimeout(()=>syncNow(),800) }
+async function syncNow(){
+  if(!S.syncId||!S.key) return;
+  if(SYING){SYQ=true; return}
+  SYING=true; setSy('wait');
+  try{
+    let changedAny=false;
+    for(let essai=0;essai<4;essai++){
+      const env=await sget(), join=!S.base;
+      if(!join&&!(env&&env.ct)) throw new Error('Données distantes vides ou illisibles : synchro suspendue pour protéger tes données.');
+      const rem=fromPayload(env&&env.ct?await dec(env):{}), loc=snap(), base=fromPayload(S.base||{});
+      if(join&&rem.svc.size) loc.svc=new Set();
+      const m=mergeAll(base,loc,rem), cm=canon(m), changed=cm!==canon(loc), needPush=cm!==canon(rem);
+      if(changed){applyM(m); changedAny=true}
+      if(!needPush){S.base=toPayload(m); persist(); break}
+      await sput(await enc(toPayload(m)));
+      const chk=await sget();
+      if(chk&&chk.ct&&canon(fromPayload(await dec(chk)))===cm){S.base=toPayload(m); persist(); break}
+    }
+    setSy('ok');
+    if(changedAny) liveRefresh();
+  }catch(e){setSy('err',friendly(e))}
+  finally{SYING=false; if(SYQ){SYQ=false; schedSync()}}
+}
+async function createSync(){
+  const st=$('#sst'), gt=$('#gtok');
+  try{
+    if(!S.key) throw new Error('Renseigne d\u2019abord ta clé TMDB (onglet Abonnements).');
+    const tok=((gt&&gt.value)||S.ghToken||'').trim();
+    st.textContent='Création\u2026';
+    const payload=toPayload(snap()), env=await enc(payload); let code='';
+    if(tok){
+      S.ghToken=tok;
+      const r=await fetch(GH,{method:'POST',headers:{...ghH(),'Content-Type':'application/json'},body:JSON.stringify({description:'Appli Suivi Film / Séries : données chiffrées',public:false,files:{[GHF]:{content:JSON.stringify(env)}}})});
+      if(!r.ok) throw new Error(ghErr(r));
+      code='gh:'+(await r.json()).id;
+    }else{
+      try{
+        const r=await fetch(PV.jb.base,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(env)});
+        const loc=r.ok&&r.headers.get('Location'); if(!loc) throw new Error('x');
+        code='jb:'+loc.split('/').pop();
+      }catch(e){throw new Error('Aucun service sans compte n\u2019est joignable depuis ton ordinateur. Utilise un jeton GitHub (étapes ci-dessus).')}
+    }
+    S.syncId=code; S.base=payload; persist(); syBox(); setSy('ok');
+  }catch(e){st.textContent=friendly(e)}
+}
+async function joinSync(){
+  const st=$('#sst'), gt=$('#gtok'), c=normCode($('#scode').value); if(!c) return;
+  try{
+    const {p,id}=sparse(c);
+    if(p=='gh'){S.ghToken=((gt&&gt.value)||S.ghToken||'').trim(); if(!S.ghToken) throw new Error('Colle d\u2019abord ton jeton GitHub.')}
+    st.textContent='Connexion\u2026';
+    const r=p=='gh'?await fetch(GH+'/'+id,{headers:ghH()}):await fetch(PV[p].base+'/'+id);
+    if(!r.ok) throw new Error(p=='gh'?ghErr(r):(r.status==404?'Code introuvable.':'Erreur '+r.status));
+    S.syncId=c; S.base=null; persist(); syBox(); await syncNow();
+  }catch(e){st.textContent=friendly(e)}
+}
+function syBox(){
+  const z=$('#sybox'); if(!z) return;
+  z.innerHTML=`<p class="msg">Nom de cette session <span class="xl">(partagé avec tous les appareils qui utilisent la même clé TMDB, si la synchronisation est active)</span></p><div class="keyrow"><input id="snm" maxlength="30" placeholder="Ex. : Salon, Famille…" value="${esc(S.sn||'')}"><button id="snok">Enregistrer</button></div>`+(S.syncId
+    ?`<p class="msg ok">Synchronisation active : tes données se mettent à jour toutes seules, chiffrées avec ta clé TMDB.</p><p class="msg">Code de synchronisation : <b>${esc(S.syncId)}</b><span class="xl"><br>Sur un autre appareil : colle ton jeton GitHub, puis ce code, et clique sur « Rejoindre ».</span></p><div class="acts"><button id="sgo2">Synchroniser maintenant</button><button id="soff">Désactiver sur cet appareil</button></div><p id="sst" class="msg"></p>`
+    :`<details class="dp"><summary>Comment obtenir un jeton GitHub</summary><ol class="msg"><li>Crée un compte sur github.com, ou connecte-toi.</li><li>Ouvre github.com/settings/tokens/new : nom « Suivi Film », durée « No expiration », coche uniquement « gist », puis « Generate token ».</li><li>Copie le jeton (il commence par ghp_) et colle-le ci-dessous.</li></ol></details><div class="keyrow"><input id="gtok" type="password" placeholder="Jeton GitHub (ghp_\u2026)" value="${esc(S.ghToken||'')}"></div><div class="acts"><button id="scr">Activer (créer un nouveau code)</button></div><p class="msg">Déjà activée ailleurs ? Saisis son code :</p><div class="keyrow"><input id="scode" placeholder="Code de synchronisation (gh:\u2026)"><button id="sjn">Rejoindre</button></div><p id="sst" class="msg"></p>`);
+  $('#snok').onclick=()=>{S.sn=$('#snm').value.trim().slice(0,30); showSn(); save()};
+  if(S.syncId){$('#sgo2').onclick=()=>syncNow(); $('#soff').onclick=()=>{S.syncId=''; S.base=null; persist(); syBox(); setSy('ok')}}
+  else{$('#scr').onclick=createSync; $('#sjn').onclick=joinSync}
+}
+
+/* ---------- Clics et télécommande ---------- */
+document.addEventListener('click',e=>{
+  if(!GM.hidden&&!e.target.closest('#gm,#gbtn')) GM.hidden=true;
+  const b=e.target.closest('button'); if(!b) return;
+  const fwEl=b.dataset.k&&b.classList.contains('card')&&b.querySelector('.fw');
+  if(fwEl&&e.detail>0&&fwEl.style.visibility!='hidden'){const r=fwEl.getBoundingClientRect(); if(e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom){toggleFollow(b.dataset.k); return}}
+  if(b.dataset.fw){toggleFollow(b.dataset.fw); mark(); return}
+  if(b.dataset.rx||b.dataset.rs){const o=IT[CUR]; if(!o) return; const w='t'+o.id;
+    if(b.dataset.rx){const [sn,en]=b.dataset.rx.split('-'); rwAdd(`t${o.id}:${sn}:${en}`,w)}
+    else{const x=TI[o.id].ss.find(y=>y.n==b.dataset.rs); for(let k=1;k<=x.a;k++) rwAdd(`t${o.id}:${x.n}:${k}`,w)}
+    const f=b.dataset.rx?`[data-rx="${b.dataset.rx}"]`:`[data-rs="${b.dataset.rs}"]`; save(); renderTi(o); liveRefresh(); const nb=M.querySelector(f); if(nb) nb.focus(); return}
+  if(b.dataset.k) detail(b.dataset.k);
+  else if(b.dataset.a) act(b.dataset.a);
+  else if(b.dataset.t){SR.hidden=true; GM.hidden=true; scrollTo(0,0); go(b.dataset.t)}
+  else if(b.dataset.rok||b.dataset.rrm||b.dataset.rcn){
+    const o=IT[CUR], k=Object.keys(b.dataset)[0];
+    if(o&&k!='rcn'){ if(k=='rok') S.nt[wk(o)]=+$('#rpg').value; else delete S.nt[wk(o)]; save() }
+    hidePop(); mark(); refreshBars();
+    const nb=M.querySelector('[data-a="rate"]'); if(nb) nb.focus();
+  }
+  else if(b.dataset.bk){const k=b.dataset.bk, v=b.dataset.bv; B[k]=v;
+    updateBrowsePills(); load(true)}
+  else if(b.dataset.sn||b.dataset.ss||b.dataset.se||b.dataset.ay||b.dataset.an){
+    const o=IT[CUR]; if(!o) return;
+    const dk=['sn','ss','se','ay','an'].find(x=>b.dataset[x]!==undefined), dv=b.dataset[dk], pe=PEND, back=pe&&(pe.k=='s'?`[data-sn="${pe.sn}"]`:`[data-se="${pe.sn}-${pe.en}"]`);
+    if(dk=='sn') toggleSeason(o,+dv);
+    else if(dk=='ss'){SEL=+dv; renderTi(o)}
+    else if(dk=='ay'){
+      if(!PEND) return;
+      for(const [sn,en] of PEND.m){const e=S.ep[o.id]; e[sn]=e[sn]||[]; if(!e[sn].includes(en)) e[sn].push(en)}
+      PEND=null; after(o,true);
+    }
+    else if(dk=='an'){PEND=null; hidePop(); renderTi(o)}
+    else{const [sn,en]=dv.split('-').map(Number); toggleEp(o,sn,en)}
+    const nb=(dk=='ay'||dk=='an')?((back&&M.querySelector(back))||M.querySelector('.sbt')):PEND?M.querySelector('[data-ay]'):M.querySelector(`[data-${dk}="${dv}"]`);
+    if(nb) nb.focus();
+  }
+  else if(b.dataset.ft){
+    FT=b.dataset.ft; S.ft=FT; save();
+    const fx=()=>{const nb=document.querySelector(`.ftbar [data-ft="${FT}"]`); if(nb) nb.focus()};
+    if(!SR.hidden){$('#sft').innerHTML=ftBar(); runS($('#sq').value).then(fx)} else applyFT().then(fx);
+  }
+  else if(b.dataset.rz||b.dataset.rk||b.id=='rzall'){
+    if(b.id=='rzall') Object.keys(S.ep).filter(suspect).forEach(resetTv);
+    else if(b.dataset.rz) resetTv(b.dataset.rz);
+    else{delete S.dflt[b.dataset.rk]; S.wd['t'+b.dataset.rk]=S.wd['t'+b.dataset.rk]||dnow()}
+    save(); liveRefresh(); repairBox();
+  }
+  else if(b.dataset.tm){TMSEL=b.dataset.tm; S.tms=TMSEL; persist(); renderTime(); const nb=document.querySelector(`[data-tm="${TMSEL}"]`); if(nb) nb.focus()}
+  else if(b.id=='rstbtn') showReset();
+  else if(b.dataset.rsok){resetAll(); hidePop(); go('import')}
+  else if(b.dataset.rscn){hidePop(); const nb=$('#rstbtn'); if(nb) nb.focus()}
+  else if(b.id=='tmd'){TMOPEN=!TMOPEN; renderTime(); const nb=$('#tmd'); if(nb) nb.focus()}
+  else if(b.id=='more-b'){B.page++; load(false)}
+  else if(b.dataset.s){const k=b.dataset.s, i=S.svc.indexOf(k); if(i<0) S.svc.push(k); else S.svc.splice(i,1); for(const x in AV) delete AV[x]; save(); b.classList.toggle('off')}
+});
+function nav(dx,dy){
+  const scope=!POP.hidden?POP:!M.hidden?M:!SR.hidden?SR:document, els=[...(scope===SR?document.querySelectorAll('header button'):[]),...scope.querySelectorAll('button:not(:disabled),input,select,a[href],summary')].filter(e=>e.getClientRects().length), cur=document.activeElement;
+  if(!els.includes(cur)){const m=innerHeight/2, dd=e=>{const r=e.getBoundingClientRect(); return r.bottom<0||r.top>innerHeight||e.closest('header,#bn')?1e9:Math.abs(r.top+r.height/2-m)}, f=els.reduce((a,e)=>dd(e)<dd(a)?e:a,els[0]); if(f) f.focus(); return}
+  const r=cur.getBoundingClientRect(), cx=r.left+r.width/2, cy=r.top+r.height/2; let best=null, bd=1e9;
+  for(const e of els){
+    if(e===cur) continue;
+    const b=e.getBoundingClientRect(), x=b.left+b.width/2-cx, y=b.top+b.height/2-cy;
+    if((dx&&x*dx<=0)||(dy&&y*dy<=0)) continue;
+    const d=(dx?Math.abs(x):Math.abs(y))+3*(dx?Math.abs(y):Math.abs(x));
+    if(d<bd){bd=d;best=e}
+  }
+  if(best){best.focus(); best.scrollIntoView({block:'center',inline:'center'})}
+}
+addEventListener('keydown',e=>{
+  const ae=document.activeElement;
+  if((e.key=='f'||e.key=='F'||e.keyCode==405)&&ae&&ae.classList&&ae.classList.contains('card')&&ae.dataset.k){e.preventDefault(); toggleFollow(ae.dataset.k); return}
+  const d={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];
+  if(d){ if(e.target.tagName=='INPUT'&&d[1]==0) return; e.preventDefault(); nav(d[0],d[1]); return }
+  if(e.key=='Escape'||e.keyCode==461||(e.key=='Backspace'&&e.target.tagName!='INPUT')){ if(!GM.hidden){e.preventDefault(); GM.hidden=true} else if(!POP.hidden){e.preventDefault(); if(POPK=='rate'){hidePop(); const nb=M.querySelector('[data-a="rate"]'); if(nb) nb.focus()} else if(POPK=='reset'){hidePop(); const nb=$('#rstbtn'); if(nb) nb.focus()} else{const o=IT[CUR]; PEND=null; hidePop(); if(o) renderTi(o)}} else if(!M.hidden){e.preventDefault(); close()} else if(!SR.hidden){e.preventDefault(); closeS()} }
+});
+addEventListener('resize',()=>{if(!SR.hidden){SR.style.top=document.querySelector('header').offsetHeight+'px'; SR.style.bottom=$('#bn').offsetHeight+'px'}});
+let DR=null, SUP=false;
+document.addEventListener('mousedown',e=>{const r=e.target.closest('.row:not(.wrap)'); DR=r?{r,x:e.clientX,l:r.scrollLeft,m:false}:null});
+addEventListener('mousemove',e=>{if(!DR) return; const dx=e.clientX-DR.x; if(Math.abs(dx)>6) DR.m=true; if(DR.m) DR.r.scrollLeft=DR.l-dx});
+addEventListener('mouseup',()=>{if(DR&&DR.m){SUP=true; setTimeout(()=>SUP=false,0)} DR=null});
+document.addEventListener('click',e=>{if(SUP){e.stopPropagation(); e.preventDefault(); SUP=false}},true);
+M.addEventListener('wheel',e=>{const r=e.target.closest('.srow'); if(r&&r.scrollWidth>r.clientWidth&&Math.abs(e.deltaY)>Math.abs(e.deltaX)){r.scrollLeft+=e.deltaY; e.preventDefault()}},{passive:false});
+(async()=>{
+  cleanLists(); showSn();
+  if(S.syncId&&S.key){ V.innerHTML='<p class="msg">Synchronisation\u2026</p>'; await Promise.race([syncNow(),new Promise(r=>setTimeout(r,4000))]) }
+  go(S.key&&S.svc.length?'home':'settings');
+  migrate().catch(()=>{});
+})();
+setInterval(()=>{if(S.syncId&&!document.hidden) syncNow()},20000);
+document.addEventListener('visibilitychange',()=>{if(S.syncId&&!document.hidden) syncNow()});
+addEventListener('focus',()=>{if(S.syncId) syncNow()});
+/* Bouton ou geste Retour (Android, navigateur) : ferme la fenêtre ouverte au lieu de quitter l'appli */
+const ovOpen=()=>!POP.hidden||!M.hidden||!SR.hidden||!GM.hidden;
+new MutationObserver(()=>{if(ovOpen()&&!(HIST.state&&HIST.state.ov)) HIST.pushState({ov:1},'')}).observe(document.body,{attributes:true,attributeFilter:['hidden'],subtree:true});
+addEventListener('popstate',()=>{
+  if(!GM.hidden) GM.hidden=true;
+  else if(!POP.hidden){if(POPK=='rate') hidePop(); else{const o=IT[CUR]; PEND=null; hidePop(); if(o) renderTi(o)}}
+  else if(!M.hidden) close();
+  else if(!SR.hidden) closeS();
+});
+/* Clic dans le vide autour de la fiche : la ferme */
+M.addEventListener('click',e=>{if(e.target===M) close()});
+/* Flèches ‹ › sur la rangée survolée, quand elle déborde (souris) */
+const RA=document.createElement('div'); RA.id='ra'; RA.hidden=true; RA.innerHTML='<div class="ra" data-d="-1">\u2039</div><div class="ra" data-d="1">\u203a</div>'; document.body.appendChild(RA);
+let RAR=null;
+function raPos(){
+  const r=RAR; if(!r||!document.contains(r)||r.scrollWidth<=r.clientWidth+2){RA.hidden=true; return}
+  RA.hidden=false; const b=r.getBoundingClientRect(), [a,z]=RA.children, w=a.offsetWidth, t=b.top+b.height/2-a.offsetHeight/2;
+  a.style.top=z.style.top=t+'px'; a.style.left=(b.left+6)+'px'; z.style.left=(b.right-6-w)+'px';
+  a.style.visibility=r.scrollLeft>2?'':'hidden'; z.style.visibility=r.scrollLeft+r.clientWidth<r.scrollWidth-2?'':'hidden';
+}
+addEventListener('mousemove',e=>{if(e.target.closest('#ra')) return; const r=e.target.closest('.row:not(.wrap)'); if(r!==RAR){RAR=r; raPos()}});
+addEventListener('scroll',()=>{if(RAR) raPos()},true);
+RA.onclick=e=>{const d=e.target.closest('.ra'); if(d&&RAR) RAR.scrollBy({left:d.dataset.d*RAR.clientWidth*.8,behavior:'smooth'})};
+</script>
+</body>
+</html>
