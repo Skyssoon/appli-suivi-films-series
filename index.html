@@ -370,6 +370,11 @@ html[data-device=phone] .pic{width:8.5rem;margin:0 auto}
 .epx{flex:none;min-height:2.6rem;padding:.3rem .7rem;font-weight:700}
 #rwl{margin:.3rem 0}
 </style>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js'))</script>
 </head>
 <body>
 <header>
