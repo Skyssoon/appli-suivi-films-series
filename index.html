@@ -6,6 +6,7 @@
 <meta name="theme-color" content="#07131b">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" type="image/png" href="icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <title>Appli Suivi Film / Séries v35</title>
@@ -15,6 +16,7 @@
 body{margin:0;background:var(--bg);color:var(--tx);font:1.15rem/1.45 "Segoe UI",system-ui,sans-serif}
 header{position:sticky;top:0;z-index:5;background:var(--bg);padding:1rem 2.5rem;display:flex;gap:.8rem;align-items:center}
 header b{font-size:1.5rem;margin-right:1.5rem}
+header .hlg{width:1.6em;height:1.6em;border-radius:.4em;vertical-align:middle;margin:-.2em .5em 0 0}
 button,input{font:inherit;color:inherit}
 button{border:0;background:var(--sf);border-radius:.8rem;padding:.7rem 1.3rem;cursor:pointer}
 button:focus{outline:.22rem solid var(--gold);outline-offset:.15rem}
@@ -659,7 +661,7 @@ html[data-device=phone] .hbs .hb{grid-template-columns:7rem 1fr auto;gap:.5rem}
 </head>
 <body>
 <header>
-  <b>Appli Suivi Film / Séries <small class="ver">v35</small></b>
+  <b><img class="hlg" src="icon-192.png" alt="">Appli Suivi Film / Séries <small class="ver">v35</small></b>
   <button class="tab ht" data-t="home">Accueil</button>
   <button class="tab ht" data-t="list">Ma liste</button>
   <button class="tab ht" data-t="agenda">Calendrier</button>
