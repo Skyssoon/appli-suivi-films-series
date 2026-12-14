@@ -1,4 +1,4 @@
-const C='suivi-v38',D='suivi-donnees',I='suivi-images',SHELL=['./','./index.html','./manifest.json','./icon-192.png','./icon-512.png','./icon-maskable-512.png'];
+const C='suivi-v39',D='suivi-donnees',I='suivi-images',SHELL=['./','./index.html','./manifest.json','./icon-192.png','./icon-512.png','./icon-maskable-512.png'];
 /* v38 : hors ligne. L'appli (index.html…) : réseau d'abord, mais si le réseau ne répond pas en 3 s, la copie enregistrée s'affiche (et la nouvelle version sera prise la fois suivante).
    Affiches TMDB (petites tailles w92 à w342) : gardées dans « suivi-images » (600 au plus, les plus anciennes supprimées). Grandes images : cache normal du navigateur.
    Données TMDB : gardées par l'appli elle-même (IndexedDB), pas ici. GitHub : jamais en cache. */
