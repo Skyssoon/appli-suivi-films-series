@@ -868,10 +868,17 @@ function history(){
   if(HV!='titles') return histX();
   const y0=scrollY, all=new Map(); Object.values(S.l).flat().forEach(o=>all.set(wk(o),o));
   const seen=[...all.values()].filter(o=>o.type=='movie'?S.l.seen.some(x=>x.type=='movie'&&x.id==o.id):hasEp(o));
-  const L=fl(byLast(seen)), nf=L.filter(o=>o.type=='movie').length, ns=L.length-nf;
-  V.innerHTML=`<h1>Historique <small>${plur(nf,'film')} \u00b7 ${plur(ns,'série')}<span class="xl"> : tout ce qui compte dans ton temps de visionnage</span></small></h1>`+hseg()+selectsHtml(false)+(L.length?`<div class="row wrap">${L.map(card).join('')}</div>`:'<p class="msg">Rien ici pour l\u2019instant. Les films vus et les séries avec au moins un épisode coché apparaissent ici.</p>');
-  wireSel(history); scrollTo(0,y0);
+  /* v37 : filtre d'état des séries (menu déroulant) */
+  const need=HSF?seen.filter(o=>o.type=='tv'&&!TI[o.id]):[];
+  if(need.length&&!HSFL){HSFL=1; Promise.all(need.map(o=>tvInfo(o).catch(()=>{}))).then(()=>{HSFL=0; if(CURT=='history'&&HV=='titles') history()})}
+  if(FT=='movie') HSF='';
+  const hsOk=o=>{if(!HSF) return true; if(o.type!='tv') return FT=='all'&&HSF=='v'; const p=prog(o); return !!p&&(HSF=='y'?p.p<1:p.c==HSF&&p.p>=1)};
+  const L=fl(byLast(seen)).filter(hsOk), nf=L.filter(o=>o.type=='movie').length, ns=L.length-nf;
+  const hsel=FT=='movie'?'':`<label class="sl">Afficher <select id="hsf">${[['','Tout'],['v',FT=='all'?'Terminés (séries finies et films vus)':'Séries terminées (tout vu, série finie)'],['y','Séries en cours (épisodes à voir)'],['g','Séries à jour (suite à venir)']].map(([v,t])=>`<option value="${v}"${HSF==v?' selected':''}>${t}</option>`).join('')}</select></label>`;
+  V.innerHTML=`<h1>Historique <small>${plur(nf,'film')} \u00b7 ${plur(ns,'série')}<span class="xl"> : tout ce qui compte dans ton temps de visionnage</span></small></h1>`+hseg()+selectsHtml(false).replace('<div class="tb">','<div class="tb">'+hsel)+(need.length&&HSFL?'<p class="msg">Chargement de l’état des séries…</p>':'')+(L.length?`<div class="row wrap">${L.map(card).join('')}</div>`:'<p class="msg">Rien ici pour l\u2019instant. Les films vus et les séries avec au moins un épisode coché apparaissent ici.</p>');
+  wireSel(history); const hs=$('#hsf'); if(hs) hs.onchange=e=>{HSF=e.target.value; history(); refocus('#hsf')}; scrollTo(0,y0);
 }
+let HSF='', HSFL=0;
 async function settings(){
   V.innerHTML=`<h1>Mes abonnements</h1>
   <p class="msg">Clé API TMDB <span class="xl">(compte gratuit sur themoviedb.org, Paramètres, API)</span></p>
@@ -1988,7 +1995,7 @@ function epPop(o,sn,n){
   const crew=re=>[...new Set((ep.crew||[]).filter(c=>re.test(c.job||'')).map(c=>c.name))].slice(0,3).join(', ');
   const dr=crew(/^Director$/), wr=crew(/Writer|Screenplay|Teleplay|Story/), gs=(ep.guest_stars||[]).slice(0,8), spoil=!on&&!EPSHOW;
   const meta=[ep.air_date?(aired?'Diffusé le ':'Diffusion prévue le ')+fmtD(ep.air_date):'',ep.runtime?ep.runtime+' min':'',ep.vote_count?'★ '+fmtN(Math.round(ep.vote_average*10)/10)+'/10 sur TMDB ('+ep.vote_count+' votes)':''].filter(Boolean).join(' · ');
-  openPop('ep',`<div class="pbx epbx"><p class="fk">${esc(o.title)} · ${sn==0?'épisode spécial':'saison '+sn+', épisode '+n}</p><h3>${esc(ep.name||'Épisode '+n)}</h3>${ep.still_path?`<div class="still${spoil?' blur':''}"><img src="https://image.tmdb.org/t/p/w500${esc(ep.still_path)}" alt=""></div>`:''}<p class="msg">${meta}</p>${ep.overview?(spoil?'<button class="sbt" data-eps="1">Afficher le résumé (peut dévoiler l’intrigue)</button>':`<p>${esc(ep.overview)}</p>`):''}${dr||wr?`<p class="msg">${dr?'Réalisation : '+esc(dr):''}${dr&&wr?' · ':''}${wr?'Scénario : '+esc(wr):''}</p>`:''}${gs.length?`<p class="msg">Invités : ${gs.map(g=>`<button class="lk" data-pp="${g.id}">${esc(g.name)}</button>`).join(', ')}</p>`:''}<div id="vwb"></div><div class="acts"><button data-pcl="1">Fermer</button></div></div>`,'[data-pcl]');
+  openPop('ep',`<div class="pbx epbx"><p class="fk">${esc(o.title)} · ${sn==0?'épisode spécial':'saison '+sn+', épisode '+n}</p><h3>${esc(ep.name||'Épisode '+n)}</h3>${ep.still_path?`<div class="still"><img src="https://image.tmdb.org/t/p/w500${esc(ep.still_path)}" alt=""></div>`:''}<p class="msg">${meta}</p>${ep.overview?(spoil?'<button class="sbt" data-eps="1">Afficher le résumé (peut dévoiler l’intrigue)</button>':`<p>${esc(ep.overview)}</p>`):''}${dr||wr?`<p class="msg">${dr?'Réalisation : '+esc(dr):''}${dr&&wr?' · ':''}${wr?'Scénario : '+esc(wr):''}</p>`:''}${gs.length?`<p class="msg">Invités : ${gs.map(g=>`<button class="lk" data-pp="${g.id}">${esc(g.name)}</button>`).join(', ')}</p>`:''}<div id="vwb"></div><div class="acts"><button data-pcl="1">Fermer</button></div></div>`,'[data-pcl]');
   vwBox(k,aired);
 }
 
