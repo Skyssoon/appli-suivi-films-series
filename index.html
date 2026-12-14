@@ -9,7 +9,7 @@
 <link rel="icon" type="image/png" href="icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<title>Appli Suivi Film / Séries v37</title>
+<title>Appli Suivi Film / Séries v38</title>
 <style>
 :root{--bg:#0e2230;--sf:#19384a;--tx:#eef4f1;--mu:#9fb7c4;--gold:#ffc857;--mint:#7fd6b0}
 *{box-sizing:border-box}
@@ -669,11 +669,13 @@ html[data-device=phone] .hbs .hb{grid-template-columns:7rem 1fr auto;gap:.5rem}
 .pfh{position:absolute;top:.35rem;right:.35rem;z-index:2;width:2.2rem;height:2.2rem;min-height:0;padding:0;border-radius:50%;background:rgba(0,0,0,.65);color:#fff;font-size:1.1rem;line-height:1}
 .pfh.on{color:#ff5a7a}
 .pcd .pw img{object-fit:cover}
+/* v38 : indicateur hors ligne */
+html[data-net="off"] .ver::after{content:" · hors ligne";color:#ffb86b}
 </style>
 </head>
 <body>
 <header>
-  <b><img class="hlg" src="icon-192.png" alt="">Appli Suivi Film / Séries <small class="ver">v37</small></b>
+  <b><img class="hlg" src="icon-192.png" alt="">Appli Suivi Film / Séries <small class="ver">v38</small></b>
   <button class="tab ht" data-t="home">Accueil</button>
   <button class="tab ht" data-t="list">Ma liste</button>
   <button class="tab ht" data-t="actors">Acteurs</button>
@@ -746,18 +748,119 @@ for(const a in S.l) S.l[a].forEach(o=>IT[o.type+o.id]=o);
 for(const k in S.mt){const o=S.mt[k]; if(o&&!IT[o.type+o.id]) IT[o.type+o.id]=o}
 
 /* ---------- Données TMDB ---------- */
-async function api(p,q={},n=0){
+async function apiNet(p,q={},n=0){
   const h={}, par={language:'fr-FR',...q};
   if(S.key.length>40) h.Authorization='Bearer '+S.key; else par.api_key=S.key;
   const u=new URL('https://api.themoviedb.org/3'+p);
   for(const k in par) u.searchParams.set(k,par[k]);
   let r; const ac=new AbortController(), to=setTimeout(()=>ac.abort(),10000), wait=ms=>new Promise(z=>setTimeout(z,ms));
   try{r=await fetch(u.toString(),{headers:h,signal:ac.signal})}
-  catch(err){clearTimeout(to); if(n<1){await wait(1500); return api(p,q,n+1)} throw new Error('Connexion à TMDB impossible (type de page : '+location.protocol+'). Ouvre le fichier téléchargé par double-clic dans Chrome ou Edge, pas dans un aperçu. Désactive aussi VPN et bloqueurs de pub pour tester.')}
+  catch(err){clearTimeout(to); if(n<1){await wait(1500); return apiNet(p,q,n+1)} throw new Error('Connexion à TMDB impossible (type de page : '+location.protocol+'). Ouvre le fichier téléchargé par double-clic dans Chrome ou Edge, pas dans un aperçu. Désactive aussi VPN et bloqueurs de pub pour tester.')}
   clearTimeout(to);
-  if((r.status==429||r.status>=500)&&n<3){await wait(1000*(n+1)); return api(p,q,n+1)}
+  if((r.status==429||r.status>=500)&&n<3){await wait(1000*(n+1)); return apiNet(p,q,n+1)}
   if(!r.ok) throw new Error(r.status==401?'Clé TMDB refusée : vérifie qu\u2019elle est bien copiée en entier.':'Erreur réseau ('+r.status+')');
-  const j=await r.json(); if(/^\/tv\/\d+\/season\/[1-9]\d*$/.test(p)) epNorm(p,j); return j;
+  return r.text();
+}
+/* v38 : cache local des données TMDB (IndexedDB « suivi-cache », sur cet appareil seulement, rien n'est synchronisé).
+   Une réponse déjà enregistrée s'affiche tout de suite ; si elle est ancienne, elle est mise à jour en arrière-plan et l'écran est rafraîchi si elle a changé.
+   Fraîcheur : 12 h (séries en cours, saison en cours, disponibilités, catalogue), 3 jours (films, fiches), 30 jours (séries terminées, saisons anciennes, genres, sagas).
+   Recherches tapées et /find : jamais en cache. Taille limitée (TCMAX réponses, TCB caractères) : les réponses consultées le moins récemment sont supprimées. */
+const TCMAX=1500, TCB=30e6, TCX={ok:null,force:[],bgq:[],bgn:0,bgk:new Set(),off:new Map(),chg:new Set(),tm:0};
+function tcOpen(){
+  if(TCX.ok) return TCX.ok;
+  return TCX.ok=new Promise(res=>{
+    try{const r=indexedDB.open('suivi-cache',1); r.onupgradeneeded=()=>{const d=r.result; if(!d.objectStoreNames.contains('m')) d.createObjectStore('m',{keyPath:'k'}); if(!d.objectStoreNames.contains('d')) d.createObjectStore('d')}; r.onsuccess=()=>res(r.result); r.onerror=()=>res(null)}catch(e){res(null)}
+    setTimeout(()=>res(null),3000);
+  });
+}
+function tcTx(st,mode,f){return tcOpen().then(db=>db?new Promise(res=>{try{const t=db.transaction(st,mode), g=f(t); t.oncomplete=()=>res(g?g():undefined); t.onerror=t.onabort=()=>res(undefined)}catch(e){res(undefined)}}):undefined)}
+const tcGet=k=>tcTx(['m','d'],'readonly',t=>{const a=t.objectStore('m').get(k), b=t.objectStore('d').get(k); return ()=>a.result&&typeof b.result=='string'?{m:a.result,s:b.result}:null});
+const tcPut=(k,s)=>tcTx(['m','d'],'readwrite',t=>{const n=Date.now(); t.objectStore('m').put({k,t:n,a:n,s:s.length}); t.objectStore('d').put(s,k)});
+const tcTouch=m=>tcTx('m','readwrite',t=>{m.a=Date.now(); t.objectStore('m').put(m)});
+const tcKey=(p,q)=>p+'|'+Object.keys(q).sort().map(k=>k+'='+q[k]).join('&');
+/* Empreinte pour savoir si les données ont vraiment changé (popularité et votes bougent tous les jours) */
+const tcFp=s=>s.replace(/"(popularity|vote_count|vote_average)":[-0-9.eE+]+,?/g,'');
+function tcTTL(p,s){
+  const H=36e5, D=864e5;
+  if(/^\/(search\/(multi|person|movie|tv|keyword)|find)\b/.test(p)) return 0;
+  if(/^\/(genre|configuration|collection|search)\b|^\/watch\/providers\//.test(p)) return 30*D;
+  if(/\/watch\/providers$|^\/(discover|trending)\b|\/recommendations$|\/similar$/.test(p)) return 12*H;
+  if(/^\/tv\/\d+\/season\/\d+$/.test(p)){if(!s) return 12*H; const lim='"air_date":"'+new Date(Date.now()-30*D).toISOString().slice(0,10), L=s.match(/"air_date":(null|"[^"]*")/g)||[]; return L.length&&L.every(x=>x.indexOf('"air_date":"')==0&&x<lim)?30*D:12*H}
+  if(/^\/tv\/\d+$/.test(p)) return s&&/"status":"(Ended|Canceled)"/.test(s)?30*D:12*H;
+  return 3*D;
+}
+/* Forcer le réseau (bouton « Actualiser », vérification des nouveautés) : pour le chemin donné et ses sous-chemins (ou lui seul si ex) */
+function tcForce(p,ex){const n=Date.now(); TCX.force=TCX.force.filter(f=>n-f.t<36e5); TCX.force.push({p,t:n,ex:!!ex})}
+const tcFin=(p,s)=>{const j=JSON.parse(s); if(/^\/tv\/\d+\/season\/[1-9]\d*$/.test(p)) epNorm(p,j); return j};
+async function api(p,q={}){
+  const ttl=tcTTL(p); if(!ttl) return tcFin(p,await apiNet(p,q));
+  const k=tcKey(p,q), c=await tcGet(k), now=Date.now(), fr=TCX.force.reduce((a,f)=>(p==f.p||(!f.ex&&p.indexOf(f.p+'/')==0))&&f.t>a?f.t:a,0);
+  if(c&&c.m.t>fr){
+    if(now-c.m.a>864e5) tcTouch(c.m);
+    if(now-c.m.t>tcTTL(p,c.s)){const f=()=>tcBg(p,q,k,c.s); if(navigator.onLine===false) TCX.off.set(k,f); else f()}
+    return tcFin(p,c.s);
+  }
+  if(navigator.onLine===false){if(c) return tcFin(p,c.s); throw new Error('Hors ligne : pas encore consulté sur cet appareil. Ce contenu s’affichera au retour du réseau.')}
+  try{const s=await apiNet(p,q); tcPut(k,s); return tcFin(p,s)}
+  catch(e){if(c&&!/Clé TMDB/.test(e.message)) return tcFin(p,c.s); throw e}
+}
+function tcBg(p,q,k,old){
+  if(TCX.bgk.has(k)) return; TCX.bgk.add(k);
+  TCX.bgq.push(async()=>{try{const s=await apiNet(p,q); await tcPut(k,s); if(tcFp(s)!=tcFp(old)) tcChanged(p)}catch(e){if(navigator.onLine===false) TCX.off.set(k,()=>tcBg(p,q,k,old))} TCX.bgk.delete(k)});
+  setTimeout(tcPump,600);
+}
+function tcPump(){while(TCX.bgn<3&&TCX.bgq.length){const f=TCX.bgq.shift(); TCX.bgn++; f().then(()=>{TCX.bgn--; tcPump()})}}
+/* Données changées : on oublie ce qui en dépend en mémoire et on rafraîchit l'écran (regroupé) */
+function tcChanged(p){
+  const m=p.match(/^\/(tv|movie)\/(\d+)(?:\/season\/(\d+)|\/(watch)\/providers)?$/);
+  if(m){const ty=m[1], id=m[2]; if(m[3]!=null) delete SD[id+'-'+m[3]]; else if(m[4]) delete AV[ty+id]; else delete XT[ty+id]; if(ty=='tv'&&!m[4]) delete TI[id]; TCX.chg.add(ty+id)}
+  else TCX.chg.add('*');
+  clearTimeout(TCX.tm); TCX.tm=setTimeout(tcApply,1200);
+}
+function tcApply(){
+  const a=document.activeElement;
+  if(!POP.hidden||SELON||(a&&/^(INPUT|SELECT|TEXTAREA)$/.test(a.tagName))){clearTimeout(TCX.tm); TCX.tm=setTimeout(tcApply,2500); return}
+  const ch=TCX.chg; TCX.chg=new Set();
+  if(!M.hidden&&CUR&&ch.has(CUR)) tcFiche();
+  if(['home','list','history','agenda','actors'].indexOf(CURT)>=0||(CURT=='browse'&&$('#grid'))) liveRefresh();
+}
+const tcSel=a=>{for(const x of a.attributes) if(/^data-/.test(x.name)) return '['+x.name+'="'+CSS.escape(x.value)+'"]'; return ''};
+/* Fiche ouverte : on remplace la distribution et les saisons sans fermer la fiche ni perdre la position */
+function tcFiche(){
+  const k=CUR, o=IT[k]; if(!o) return;
+  const b=mBox(), sc=b?b.scrollTop:0, my=M.scrollTop, a=document.activeElement, sel=a&&M.contains(a)?tcSel(a):'';
+  const back=()=>{if(CUR!=k) return; const b2=mBox(); if(b2) b2.scrollTop=sc; M.scrollTop=my; if(sel&&!M.contains(document.activeElement)) refocus('#modal '+sel)};
+  xinfo(o).then(x=>{if(CUR==k){fillX(o,x); back()}}).catch(()=>{});
+  if(o.type=='tv') tvInfo(o).then(()=>{if(CUR==k){renderTi(o); back()}}).catch(()=>{});
+}
+/* Bouton « Actualiser » de la fiche : recharge tout depuis TMDB (le cache sert de secours sans réseau) */
+function tcRefresh(){
+  const o=IT[CUR]; if(!o) return;
+  if(navigator.onLine===false) return toast('Pas de réseau : la fiche sera mise à jour au retour de la connexion');
+  tcForce('/'+o.type+'/'+o.id); delete XT[o.type+o.id]; delete AV[o.type+o.id];
+  if(o.type=='tv'){delete TI[o.id]; for(const x in SD) if(x.indexOf(o.id+'-')==0) delete SD[x]}
+  const k=CUR, sel=SEL; detail(k,1); if(o.type=='tv'&&sel!==undefined) SEL=sel;
+  toast('Fiche actualisée depuis TMDB'); refocus('#modal [data-a="rf"]');
+}
+/* Nettoyage : au-delà des limites, on supprime les réponses consultées le moins récemment (et celles inutilisées depuis 90 jours) */
+function tcPrune(){
+  return tcTx('m','readonly',t=>{const r=t.objectStore('m').getAll(); return ()=>r.result||[]}).then(L=>{
+    if(!L||!L.length) return; const old=Date.now()-90*864e5; let tot=L.reduce((x,m)=>x+(m.s||0),0), n=L.length; const del=[];
+    L.sort((x,y)=>x.a-y.a);
+    for(const m of L){if(m.a>=old&&n<=TCMAX*.8&&tot<=TCB*.8) break; if(m.a<old||n>TCMAX||tot>TCB||del.length){del.push(m.k); n--; tot-=m.s||0} else break}
+    if(del.length) return tcTx(['m','d'],'readwrite',t=>{for(const k of del){t.objectStore('m').delete(k); t.objectStore('d').delete(k)}});
+  });
+}
+async function tcStats(){
+  const L=await tcTx('m','readonly',t=>{const r=t.objectStore('m').getAll(); return ()=>r.result||[]})||[];
+  let im=0; try{if('caches' in window) im=(await (await caches.open('suivi-images')).keys()).length}catch(e){}
+  let us=0; try{if(navigator.storage&&navigator.storage.estimate) us=(await navigator.storage.estimate()).usage||0}catch(e){}
+  return {n:L.length,b:L.reduce((x,m)=>x+(m.s||0),0),im,us};
+}
+const tcMo=b=>(b/1048576).toLocaleString('fr-FR',{maximumFractionDigits:1})+' Mo';
+async function tcBox(){
+  const z=$('#tcb'); if(!z) return; const s=await tcStats(); if(!document.contains(z)) return;
+  z.innerHTML=`<p class="msg">Les fiches, saisons et épisodes déjà consultés restent sur cet appareil : ils s’affichent tout de suite, même sans réseau, puis se mettent à jour en arrière-plan. Données TMDB : ${s.n} réponse${s.n>1?'s':''} (${tcMo(s.b)})${s.im?` · affiches : ${s.im}`:''}${s.us?` · espace total utilisé par l’appli : ${tcMo(s.us)}`:''}.</p><div class="acts"><button data-tcclr="1">Vider le cache</button></div>`;
 }
 /* v37 : numérotation absolue (One Piece, animés…) : TMDB numérote parfois les épisodes de la saison 2 à partir de 62.
    On renumérote 1..n dans la saison (numéro d'origine gardé dans ep.abs) et on convertit les épisodes déjà cochés ou importés en numéro absolu. */
@@ -895,7 +998,7 @@ async function settings(){
 async function detail(k,fs){
   const o=IT[k]; if(!o) return; if(!fs) return openM({t:'d',k}); CUR=k; M.hidden=false; M.scrollTop=0; const po=pst(o);
   M.innerHTML=`<div class="box"><div class="fbw"><div class="fbg blur"${po?` style="background-image:url('${IMG}${esc(po)}')"`:''}></div></div><div class="fhd"><div class="pic">${po?`<img src="${IMG}${esc(po)}" alt="">`:''}<div class="pb"><em></em></div><button class="fw" data-fw="${esc(k)}">${FWSVG}</button></div><div class="fnf"><p class="fk">${o.type=='tv'?'Série':'Film'}</p><h2>${esc(o.title)} <small>${esc(o.year||'')}</small><span id="pl"></span></h2><p id="fmeta" class="fm"></p><p id="av" class="msg">Vérification des services\u2026</p>
-  <div class="acts">${(o.type=='tv'?[['todo','À regarder'],['stop','Arrêter le suivi'],['rate','Noté'],['bt','▶ Bande-annonce']]:[['todo','À regarder'],['seen','Film vu'],['vw','Visionnages'],['rate','Noté'],['bt','▶ Bande-annonce']]).map(([a,t])=>`<button data-a="${a}">${t}</button>`).join('')}</div><div class="acts acts2">${[['fv','♡ Favori'],['cl','+ Liste'],['co','Collection'],['ps','Affiche'],['ag','+ Agenda'],['hd','Masquer']].map(([a,t])=>`<button class="pill" data-a="${a}">${t}</button>`).join('')}</div><p id="rwl" class="msg"></p><div id="rt"></div></div></div><p class="ov">${esc(o.overview||'Pas de résumé.')}</p>${o.type=='movie'?'<div id="xtra"></div>':''}<div id="ti"></div>${o.type=='tv'?'<div id="xtra"></div>':''}</div>`;
+  <div class="acts">${(o.type=='tv'?[['todo','À regarder'],['stop','Arrêter le suivi'],['rate','Noté'],['bt','▶ Bande-annonce']]:[['todo','À regarder'],['seen','Film vu'],['vw','Visionnages'],['rate','Noté'],['bt','▶ Bande-annonce']]).map(([a,t])=>`<button data-a="${a}">${t}</button>`).join('')}</div><div class="acts acts2">${[['fv','♡ Favori'],['cl','+ Liste'],['co','Collection'],['ps','Affiche'],['ag','+ Agenda'],['hd','Masquer'],['rf','↻ Actualiser']].map(([a,t])=>`<button class="pill" data-a="${a}">${t}</button>`).join('')}</div><p id="rwl" class="msg"></p><div id="rt"></div></div></div><p class="ov">${esc(o.overview||'Pas de résumé.')}</p>${o.type=='movie'?'<div id="xtra"></div>':''}<div id="ti"></div>${o.type=='tv'?'<div id="xtra"></div>':''}</div>`;
   M.insertAdjacentHTML('beforeend','<button class="xbtn" data-a="x" aria-label="Fermer">✕</button>'+(MST.length>1?'<button class="xbtn mbk" data-mb="1" aria-label="Retour">←</button>':''));
   mark(); M.querySelector('button:not(.fw)').focus();
   loadX(o,k);
@@ -937,6 +1040,7 @@ function mark(){
 }
 function act(a){
   if(a=='x') return close();
+  if(a=='rf') return tcRefresh();
   if(actX(a)) return;
   if(a=='rate'){const o=IT[CUR]; if(o) showRate(o); return}
   if(a=='rw'||a=='rwm'){const o=IT[CUR]; if(!o) return; const k='m'+o.id; if(a=='rw') rwAdd(k,k); else{S.rw[k].pop(); if(!S.rw[k].length) delete S.rw[k]} save(); mark(); liveRefresh(); return}
@@ -2474,10 +2578,10 @@ function nfOn(){
   Notification.requestPermission().then(p=>{if(p=='granted'){S.nf.on=1; S.nf.ids=newsItems().map(u=>u.id); persist(); nfSetup().then(nfBox); nfShow('Notifications activées','Tu seras prévenu des nouveaux épisodes et des sorties de ta liste.')} nfBox(); refocus('#nfb button')});
 }
 function setX(){
-  V.insertAdjacentHTML('beforeend',`<h2>Accueil</h2><p class="msg xl">Choisis les sections de l\u2019accueil et leur ordre (réglage propre à cet appareil).</p><div class="acts"><button data-hcz="1">Personnaliser l\u2019accueil</button></div><h2>Notifications</h2><div id="nfb"></div><h2>Raccourcis</h2><p class="msg">Appli installée sur Android ou Windows : un appui long (ou clic droit) sur son icône propose « Reprendre », « Calendrier », « Nouveautés » et « Rechercher ». Les widgets d\u2019écran d\u2019accueil ne sont pas possibles pour une appli web installée hors des stores.</p>`);
-  nfBox();
+  V.insertAdjacentHTML('beforeend',`<h2>Accueil</h2><p class="msg xl">Choisis les sections de l\u2019accueil et leur ordre (réglage propre à cet appareil).</p><div class="acts"><button data-hcz="1">Personnaliser l\u2019accueil</button></div><h2>Notifications</h2><div id="nfb"></div><h2>Données hors ligne</h2><div id="tcb"></div><h2>Raccourcis</h2><p class="msg">Appli installée sur Android ou Windows : un appui long (ou clic droit) sur son icône propose « Reprendre », « Calendrier », « Nouveautés » et « Rechercher ». Les widgets d\u2019écran d\u2019accueil ne sont pas possibles pour une appli web installée hors des stores.</p>`);
+  nfBox(); tcBox();
 }
-setInterval(()=>{if(!nfOK()||document.hidden) return; const L=allO().filter(o=>o.type=='tv'&&hasEp(o)&&!off(o)&&!hid(o)&&CUR!='tv'+o.id); L.forEach(o=>{delete TI[o.id]}); pool(L,async o=>{try{await tvInfo(o)}catch(e){}},4).then(nfCheck)},4*3600e3);
+setInterval(()=>{if(!nfOK()||document.hidden) return; const L=allO().filter(o=>o.type=='tv'&&hasEp(o)&&!off(o)&&!hid(o)&&CUR!='tv'+o.id); L.forEach(o=>{delete TI[o.id]; tcForce('/tv/'+o.id,1)}); pool(L,async o=>{try{await tvInfo(o)}catch(e){}},4).then(nfCheck)},4*3600e3);
 
 /* ---------- Historique : Titres, Journal (daté, par épisode), Statistiques ---------- */
 let HV='titles', JN=40, STG='movie';
@@ -2914,6 +3018,13 @@ function raPos(){
 addEventListener('mousemove',e=>{if(e.target.closest('#ra')) return; const r=e.target.closest('.row:not(.wrap)'); if(r!==RAR){RAR=r; raPos()}});
 addEventListener('scroll',()=>{if(RAR) raPos()},true);
 RA.onclick=e=>{const d=e.target.closest('.ra'); if(d&&RAR) RAR.scrollBy({left:d.dataset.d*RAR.clientWidth*.8,behavior:'smooth'})};
+/* v38 : hors ligne. Indicateur « hors ligne » à côté de la version ; au retour du réseau, mise à jour de ce qui a été affiché depuis le cache */
+const tcNet=()=>{if(navigator.onLine===false) document.documentElement.dataset.net='off'; else delete document.documentElement.dataset.net};
+tcNet();
+addEventListener('offline',()=>{tcNet(); toast('Hors ligne : l’appli affiche ce qui a déjà été consulté')});
+addEventListener('online',()=>{tcNet(); const L=[...TCX.off.values()]; TCX.off.clear(); L.forEach(f=>f()); if(L.length) toast('Connexion retrouvée : mise à jour en cours…')});
+CX.tcclr=()=>{confirmPop('Vider le cache ?','Les fiches et affiches enregistrées sur cet appareil seront rechargées depuis TMDB. Tes listes, épisodes vus et notes ne changent pas.','Vider le cache',async()=>{await tcTx(['m','d'],'readwrite',t=>{t.objectStore('m').clear(); t.objectStore('d').clear()}); try{if('caches' in window) await caches.delete('suivi-images')}catch(e){} toast('Cache vidé'); tcBox(); refocus('#tcb button')})};
+setTimeout(()=>{tcPrune()},8000);
 /* Appli installable (Chrome « Installer ») : seulement en ligne, pas en double-clic */
 if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)) navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>
