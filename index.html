@@ -9,7 +9,7 @@
 <link rel="icon" type="image/png" href="icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<title>Appli Suivi Film / Séries v38</title>
+<title>Appli Suivi Film / Séries v39</title>
 <style>
 :root{--bg:#0e2230;--sf:#19384a;--tx:#eef4f1;--mu:#9fb7c4;--gold:#ffc857;--mint:#7fd6b0}
 *{box-sizing:border-box}
@@ -675,7 +675,7 @@ html[data-net="off"] .ver::after{content:" · hors ligne";color:#ffb86b}
 </head>
 <body>
 <header>
-  <b><img class="hlg" src="icon-192.png" alt="">Appli Suivi Film / Séries <small class="ver">v38</small></b>
+  <b><img class="hlg" src="icon-192.png" alt="">Appli Suivi Film / Séries <small class="ver">v39</small></b>
   <button class="tab ht" data-t="home">Accueil</button>
   <button class="tab ht" data-t="list">Ma liste</button>
   <button class="tab ht" data-t="actors">Acteurs</button>
@@ -2965,7 +2965,7 @@ function diag(){
   d=document.createElement('div'); d.id='tvdiag';
   d.style.cssText='position:fixed;right:2vw;bottom:2vh;z-index:9999;background:#000d;color:#fff;padding:1.2em 1.6em;border-radius:12px;font:16px/1.6 sans-serif;max-width:46vw';
   const ok=b=>b?'✅':'❌';
-  d.innerHTML=`<b>Diagnostic</b> (touche jaune pour fermer)<br>Version : v36<br>${ok(S.key)} Clé TMDB ${S.key?'enregistrée':'absente'}<br>${ok(S.syncId)} Synchronisation ${S.syncId?'active':'inactive'}<br>Session : ${esc(S.sn||'(sans nom)')}<br>Abonnements : ${S.svc.length}<br>Réseau : ${navigator.onLine?'connecté':'hors ligne'}<br>Écran : ${innerWidth}×${innerHeight}<br><span id="tvd-t">Test TMDB…</span><br><span id="tvd-a"></span><small>${esc(navigator.userAgent.slice(0,90))}</small>`;
+  d.innerHTML=`<b>Diagnostic</b> (touche jaune pour fermer)<br>Version : ${esc(($('.ver')||{}).textContent||'?')}<br>${ok(S.key)} Clé TMDB ${S.key?'enregistrée':'absente'}<br>${ok(S.syncId)} Synchronisation ${S.syncId?'active':'inactive'}<br>Session : ${esc(S.sn||'(sans nom)')}<br>Abonnements : ${S.svc.length}<br>Réseau : ${navigator.onLine?'connecté':'hors ligne'}<br>Écran : ${innerWidth}×${innerHeight}<br><span id="tvd-t">Test TMDB…</span><br><span id="tvd-a"></span><small>${esc(navigator.userAgent.slice(0,90))}</small>`;
   document.body.appendChild(d);
   if(S.key) api('/configuration').then(()=>{const x=document.getElementById('tvd-t'); if(x) x.textContent='✅ TMDB répond'}).catch(er=>{const x=document.getElementById('tvd-t'); if(x) x.textContent='❌ TMDB : '+er.message});
   else document.getElementById('tvd-t').textContent='';
