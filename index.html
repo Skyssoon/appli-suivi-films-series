@@ -757,7 +757,17 @@ async function api(p,q={},n=0){
   clearTimeout(to);
   if((r.status==429||r.status>=500)&&n<3){await wait(1000*(n+1)); return api(p,q,n+1)}
   if(!r.ok) throw new Error(r.status==401?'Clé TMDB refusée : vérifie qu\u2019elle est bien copiée en entier.':'Erreur réseau ('+r.status+')');
-  return r.json();
+  const j=await r.json(); if(/^\/tv\/\d+\/season\/[1-9]\d*$/.test(p)) epNorm(p,j); return j;
+}
+/* v37 : numérotation absolue (One Piece, animés…) : TMDB numérote parfois les épisodes de la saison 2 à partir de 62.
+   On renumérote 1..n dans la saison (numéro d'origine gardé dans ep.abs) et on convertit les épisodes déjà cochés ou importés en numéro absolu. */
+function epNorm(p,j){
+  const eps=j&&j.episodes; if(!eps||!eps.length) return;
+  const off=Math.min.apply(null,eps.map(e=>e.episode_number||0))-1; if(!(off>0)) return;
+  eps.forEach(e=>{e.abs=e.episode_number; e.episode_number-=off});
+  const m=p.split('/'), id=m[2], sn=m[4], n=eps.length, L=S.ep[id]&&S.ep[id][sn]; if(!L||!L.some(x=>x>n)) return;
+  const mv=o=>{for(const k of Object.keys(o)){const q=k.split(':'); if(q[0]=='t'+id&&q[1]==sn&&+q[2]>n&&+q[2]-off>=1&&+q[2]-off<=n){const z=epK(id,sn,+q[2]-off); if(!(z in o)) o[z]=o[k]; delete o[k]}}};
+  S.ep[id][sn]=[...new Set(L.map(x=>x>n&&x-off>=1&&x-off<=n?x-off:x))].filter(x=>x<=n).sort((a,b)=>a-b); mv(S.vd); mv(S.rw); save();
 }
 function put(x,t){
   const type=x.media_type||t;
@@ -946,17 +956,19 @@ async function tvInfo0(o){
     L=null; const cur=(d.seasons||[]).filter(x=>x.season_number>0&&x.air_date&&x.air_date<=today).sort((a,b)=>b.season_number-a.season_number)[0];
     if(cur){try{const sd=await api(`/tv/${o.id}/season/${cur.season_number}`), eps=(sd.episodes||[]).filter(e=>e.air_date&&e.air_date<=today); SD[o.id+'-'+cur.season_number]=sd.episodes||[]; if(eps.length){const z=eps.reduce((a,b)=>b.episode_number>a.episode_number?b:a); L={season_number:cur.season_number,episode_number:z.episode_number,air_date:z.air_date}}}catch(e){}}
   }
+  const rel=E=>{if(!E) return E; const sx=(d.seasons||[]).find(x=>x.season_number==E.season_number); if(!sx||!(E.episode_number>sx.episode_count)) return E; const pv=(d.seasons||[]).filter(x=>x.season_number>0&&x.season_number<E.season_number).reduce((a,x)=>a+(x.episode_count||0),0), e=E.episode_number-pv; return e>=1&&e<=sx.episode_count?Object.assign({},E,{episode_number:e}):E};
+  L=rel(L);
   const ert=(d.episode_run_time||[]).filter(x=>x>0), r=ert.length?Math.round(ert.reduce((a,b)=>a+b,0)/ert.length):45;
   const ss=(d.seasons||[]).filter(x=>x.season_number>0).map(x=>{
     let a=0;
-    if(x.air_date&&x.air_date<=today){
+    if((x.air_date&&x.air_date<=today)||(L&&x.season_number<=L.season_number)){
       if(!L||x.season_number<L.season_number) a=x.episode_count;
       else if(x.season_number==L.season_number) a=Math.min(L.episode_number,x.episode_count);
     }
     return {n:x.season_number,c:x.episode_count,a,p:x.poster_path,d:x.air_date||''};
   });
   S.tc[o.id]={a:Object.fromEntries(ss.map(x=>[x.n,x.a])),r}; lazySave();
-  const ne0=d.next_episode_to_air, ne=ne0&&ne0.season_number>0?ne0:null, s0=(d.seasons||[]).find(x=>x.season_number==0);
+  const ne0=rel(d.next_episode_to_air), ne=ne0&&ne0.season_number>0?ne0:null, s0=(d.seasons||[]).find(x=>x.season_number==0);
   return TI[o.id]={n:ss.length||d.number_of_seasons||0,eps:d.number_of_episodes||0,st:d.status,ss,r,nx:ne?{d:ne.air_date,s:ne.season_number,e:ne.episode_number}:null,fa:d.first_air_date||'',bk:d.backdrop_path||'',la:L&&L.episode_number>0?{d:L.air_date||'',s:L.season_number,e:L.episode_number}:null,sp:s0&&s0.episode_count?{c:s0.episode_count,p:s0.poster_path||''}:null};
 }
 /* Suivi : une saison est vue quand tous ses épisodes diffusés sont cochés. */
@@ -1941,7 +1953,7 @@ function epTile(o,sn,ep,okA,on){
   const n=ep.episode_number, rk=epK(o.id,sn,n), nv=on?1+rwc(rk):0, vd=S.vd[rk];
   const meta=on?(vd&&vd!='?'?'Vu le '+fmtD2(vd):'Vu'):(ep.air_date?(okA?'Diffusé le ':'Le ')+fmtD(ep.air_date):(okA?'':'À venir'));
   const chk=sn==0?`data-sp="${n}"`:`data-se="${sn}-${n}"`;
-  return `<div class="epw"><button class="epr ${on?'ok':''}" ${chk}${okA?'':' disabled'}><span class="n">${n}</span><span class="t">${esc(ep.name||'Épisode '+n)}<small>${esc([meta,ep.runtime?ep.runtime+' min':''].filter(Boolean).join(' · '))}</small></span>${nv>1?`<span class="epc" title="Vu ${nv} fois">×${nv}</span>`:''}</button><button class="epx epi" data-ei="${sn}-${n}" title="Détail de l’épisode" aria-label="Détail de l’épisode ${n}">i</button></div>`;
+  return `<div class="epw"><button class="epr ${on?'ok':''}" ${chk}${okA?'':' disabled'}><span class="n">${ep.abs||n}</span><span class="t">${esc(ep.name||'Épisode '+n)}<small>${esc([meta,ep.runtime?ep.runtime+' min':''].filter(Boolean).join(' · '))}</small></span>${nv>1?`<span class="epc" title="Vu ${nv} fois">×${nv}</span>`:''}</button><button class="epx epi" data-ei="${sn}-${n}" title="Détail de l’épisode" aria-label="Détail de l’épisode ${n}">i</button></div>`;
 }
 const spPill=(o,i)=>{const s=i.sp; if(!s) return ''; const w=(S.sp[o.id]||[]).length; return `<div class="sw"><button class="card scx sp ${SEL===0?'sel':''}" data-b="1" data-ss="0"><div class="pw"><i></i></div><span>Spéciaux</span><span class="sn">bonus · ${w?w+'/':''}${s.c} ép.</span></button></div>`};
 const spOK=ep=>!ep.air_date||ep.air_date<=dnow();
