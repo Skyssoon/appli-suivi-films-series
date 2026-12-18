@@ -9,7 +9,7 @@
 <link rel="icon" type="image/png" href="icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<title>Appli Suivi Film / Séries v39</title>
+<title>Appli Suivi Film / Séries v42</title>
 <style>
 :root{--bg:#0e2230;--sf:#19384a;--tx:#eef4f1;--mu:#9fb7c4;--gold:#ffc857;--mint:#7fd6b0}
 *{box-sizing:border-box}
@@ -671,11 +671,18 @@ html[data-device=phone] .hbs .hb{grid-template-columns:7rem 1fr auto;gap:.5rem}
 .pcd .pw img{object-fit:cover}
 /* v38 : indicateur hors ligne */
 html[data-net="off"] .ver::after{content:" · hors ligne";color:#ffb86b}
+/* v40 : serveur perso */
+.bd em.sv{background:#8fb4ff;color:#0a1830}
+.bd em.sw{background:var(--sf);color:var(--tx,#fff);outline:2px dashed #8fb4ff}
+#svl{margin:.3rem 0;color:#8fb4ff;font-weight:600}
+#svl:empty{display:none}
+/* v41 : inventaire serveur */
+.svir{display:flex;flex-wrap:wrap;align-items:center;gap:.5em;margin:.35em 0}.svir>span{flex:1 1 14em}
 </style>
 </head>
 <body>
 <header>
-  <b><img class="hlg" src="icon-192.png" alt="">Appli Suivi Film / Séries <small class="ver">v39</small></b>
+  <b><img class="hlg" src="icon-192.png" alt="">Appli Suivi Film / Séries <small class="ver">v42</small></b>
   <button class="tab ht" data-t="home">Accueil</button>
   <button class="tab ht" data-t="list">Ma liste</button>
   <button class="tab ht" data-t="actors">Acteurs</button>
@@ -690,7 +697,7 @@ html[data-net="off"] .ver::after{content:" · hors ligne";color:#ffb86b}
 <nav id="bn"><button class="tab bt" data-t="home">Accueil</button><button class="tab bt" data-t="list">Ma liste</button><button class="tab bt" data-t="actors">Acteurs</button><button class="tab bt" data-t="agenda">Calendrier</button><button class="tab bt" data-t="browse">Catalogue</button><button class="tab bt" data-t="history">Historique</button></nav>
 <main id="view"></main>
 <footer class="msg" style="padding:0 2.5rem 2rem;font-size:.9rem">Ce produit utilise l’API TMDB mais n’est ni approuvé ni certifié par TMDB. Disponibilités : JustWatch via TMDB.</footer>
-<div id="sr" hidden><div class="sbar"><input id="sq" placeholder="Rechercher un film ou une série (les fautes sont tolérées)" autocomplete="off"><button id="sx" class="xbtn" aria-label="Fermer">✕</button></div><div id="sft"></div><div id="sres"></div></div>
+<div id="sr" hidden><div class="sbar"><input id="sq" placeholder="Rechercher un film, une série ou un acteur (les fautes sont tolérées)" autocomplete="off"><button id="sx" class="xbtn" aria-label="Fermer">✕</button></div><div id="sft"></div><div id="sres"></div></div>
 <div id="modal" hidden></div>
 <div id="pop" hidden></div>
 <script>/* Garde l'historique du navigateur : la fonction history() de l'appli masque window.history */ const HIST=window.history</script>
@@ -709,7 +716,7 @@ if(!S.syncId&&SYNC_ID) S.syncId=SYNC_ID;
 if(!S.ghToken&&GH_TOKEN) S.ghToken=GH_TOKEN;
 S.rt=S.rt||{}; S.tc=S.tc||{}; S.wd=S.wd||{}; S.wt=S.wt||{}; S.nt=S.nt||{}; S.stop=S.stop||{}; S.uf=S.uf||{}; S.ad=S.ad||{}; S.dflt=S.dflt||{}; S.rel=S.rel||{};
 S.er=S.er||{}; if(S.tcv!==2){S.tc={}; S.tcv=2}
-S.pa=S.pa||{}; S.fv=S.fv||{}; S.hd=S.hd||{}; S.co=S.co||{}; S.ps=S.ps||{}; S.vd=S.vd||{}; S.sp=S.sp||{}; S.cl=S.cl||{}; S.mt=S.mt||{}; S.bc=S.bc||{}; S.cc=S.cc||{}; S.hm=S.hm||{}; S.nf=S.nf||{};
+S.pa=S.pa||{}; S.sv=S.sv||{}; S.fv=S.fv||{}; S.hd=S.hd||{}; S.co=S.co||{}; S.ps=S.ps||{}; S.vd=S.vd||{}; S.sp=S.sp||{}; S.cl=S.cl||{}; S.mt=S.mt||{}; S.bc=S.bc||{}; S.cc=S.cc||{}; S.hm=S.hm||{}; S.nf=S.nf||{};
 let FT=S.ft||'all', CURT='home';
 /* Le focus ne fait plus défiler la page (évite les sauts d'écran) */
 const _focus=HTMLElement.prototype.focus; HTMLElement.prototype.focus=function(o){return _focus.call(this,Object.assign({preventScroll:true},o||{}))};
@@ -997,8 +1004,8 @@ async function settings(){
 }
 async function detail(k,fs){
   const o=IT[k]; if(!o) return; if(!fs) return openM({t:'d',k}); CUR=k; M.hidden=false; M.scrollTop=0; const po=pst(o);
-  M.innerHTML=`<div class="box"><div class="fbw"><div class="fbg blur"${po?` style="background-image:url('${IMG}${esc(po)}')"`:''}></div></div><div class="fhd"><div class="pic">${po?`<img src="${IMG}${esc(po)}" alt="">`:''}<div class="pb"><em></em></div><button class="fw" data-fw="${esc(k)}">${FWSVG}</button></div><div class="fnf"><p class="fk">${o.type=='tv'?'Série':'Film'}</p><h2>${esc(o.title)} <small>${esc(o.year||'')}</small><span id="pl"></span></h2><p id="fmeta" class="fm"></p><p id="av" class="msg">Vérification des services\u2026</p>
-  <div class="acts">${(o.type=='tv'?[['todo','À regarder'],['stop','Arrêter le suivi'],['rate','Noté'],['bt','▶ Bande-annonce']]:[['todo','À regarder'],['seen','Film vu'],['vw','Visionnages'],['rate','Noté'],['bt','▶ Bande-annonce']]).map(([a,t])=>`<button data-a="${a}">${t}</button>`).join('')}</div><div class="acts acts2">${[['fv','♡ Favori'],['cl','+ Liste'],['co','Collection'],['ps','Affiche'],['ag','+ Agenda'],['hd','Masquer'],['rf','↻ Actualiser']].map(([a,t])=>`<button class="pill" data-a="${a}">${t}</button>`).join('')}</div><p id="rwl" class="msg"></p><div id="rt"></div></div></div><p class="ov">${esc(o.overview||'Pas de résumé.')}</p>${o.type=='movie'?'<div id="xtra"></div>':''}<div id="ti"></div>${o.type=='tv'?'<div id="xtra"></div>':''}</div>`;
+  M.innerHTML=`<div class="box"><div class="fbw"><div class="fbg blur"${po?` style="background-image:url('${IMG}${esc(po)}')"`:''}></div></div><div class="fhd"><div class="pic">${po?`<img src="${IMG}${esc(po)}" alt="">`:''}<div class="pb"><em></em></div><button class="fw" data-fw="${esc(k)}">${FWSVG}</button></div><div class="fnf"><p class="fk">${o.type=='tv'?'Série':'Film'}</p><h2>${esc(o.title)} <small>${esc(o.year||'')}</small><span id="pl"></span></h2><p id="fmeta" class="fm"></p><p id="svl"></p><p id="av" class="msg">Vérification des services\u2026</p>
+  <div class="acts">${(o.type=='tv'?[['todo','À regarder'],['stop','Arrêter le suivi'],['rate','Noté'],['bt','▶ Bande-annonce']]:[['todo','À regarder'],['seen','Film vu'],['vw','Visionnages'],['rate','Noté'],['bt','▶ Bande-annonce']]).map(([a,t])=>`<button data-a="${a}">${t}</button>`).join('')}</div><div class="acts acts2">${[['fv','♡ Favori'],['cl','+ Liste'],['co','Collection'],['sv','Serveur'],['ps','Affiche'],['ag','+ Agenda'],['hd','Masquer'],['rf','↻ Actualiser']].map(([a,t])=>`<button class="pill" data-a="${a}">${t}</button>`).join('')}</div><p id="rwl" class="msg"></p><div id="rt"></div></div></div><p class="ov">${esc(o.overview||'Pas de résumé.')}</p>${o.type=='movie'?'<div id="xtra"></div>':''}<div id="ti"></div>${o.type=='tv'?'<div id="xtra"></div>':''}</div>`;
   M.insertAdjacentHTML('beforeend','<button class="xbtn" data-a="x" aria-label="Fermer">✕</button>'+(MST.length>1?'<button class="xbtn mbk" data-mb="1" aria-label="Retour">←</button>':''));
   mark(); M.querySelector('button:not(.fw)').focus();
   loadX(o,k);
@@ -1416,7 +1423,9 @@ async function cineSets(){
   const now=new Set([...a,...b]);
   return CINE={now,soon:new Set([...c,...d].filter(id=>!now.has(id)))};
 }
-const bd=(a,o)=>{
+const svBd=o=>{const v=o&&S.sv[wk(o)]; return v=='s'?'<em class="sv">💾 Serveur</em>':v=='w'?'<em class="sw">⬇ À télécharger</em>':''};
+const bd=(a,o)=>{const t=svBd(o); return o&&S.sv[wk(o)]=='s'&&!(a.sub.length||a.free.length)?t:t+bd0(a,o)};
+const bd0=(a,o)=>{
   const inc=a.sub.length||a.free.length, ot=a.other||[];
   let t=a.sub.map(x=>lg(x)).join('')+(a.free.length?'<em>Gratuit</em>':'');
   if(inc) return t;
@@ -1480,7 +1489,9 @@ async function runS(q){
     const sgP=api('/search/collection',{query:q}).then(r=>(r.results||[]).filter(x=>sim(q,x.name||'')>.55).slice(0,8)).catch(()=>[]);
     const lists=await Promise.all(variants(q).map(v=>api('/search/multi',{query:v}).then(r=>r.results).catch(()=>[])));
     if(id!=sid) return;
-    const m=new Map();
+    const m=new Map(), pm=new Map();
+    lists.flat().forEach(y=>{if(y&&y.media_type=='person'){const sc=sim(q,y.name||''); if(sc>.55&&(!pm.has(y.id)||pm.get(y.id).sc<sc)) pm.set(y.id,{y,sc})}});
+    const PL2=[...pm.values()].sort((a,b)=>(b.sc+Math.min((b.y.popularity||0)/100,.2))-(a.sc+Math.min((a.y.popularity||0)/100,.2))).slice(0,12).map(x=>x.y);
     lists.flat().forEach(y=>{
       const o=put(y); if(!o) return;
       const sc=Math.max(sim(q,o.title),sim(q,y.original_title||y.original_name||'')), v=sc+Math.min((y.popularity||0)/300,.15), k=o.type+o.id;
@@ -1492,10 +1503,12 @@ async function runS(q){
     const has=a=>a&&(a.sub.length||a.free.length);
     const oth=a=>(a.other||[]).length;
     await cineSets().catch(()=>{});
-    const inc=L.filter(x=>has(x.a)).map(x=>x.o), rest=L.filter(x=>!has(x.a)).map(x=>x.o), sg=await sgP;
+    const onSv=x=>S.sv[wk(x.o)]=='s', srv=L.filter(onSv).map(x=>x.o);
+    const inc=L.filter(x=>!onSv(x)&&has(x.a)).map(x=>x.o), rest=L.filter(x=>!onSv(x)&&!has(x.a)).map(x=>x.o), sg=await sgP;
     if(id!=sid) return;
     const sgr=sg.length?`<h2>Sagas</h2><div class="row">${sg.map(x=>sagaCard(x.id,{n:x.name,p:x.poster_path})).join('')}</div>`:'';
-    box.innerHTML=(inc.length?row('Inclus dans tes abonnements ou gratuit',inc):'<p class="msg">Rien d\u2019inclus ou de gratuit pour cette recherche.</p>')+sgr+row('Autres résultats : payant, au cinéma, autres plateformes\u2026',rest)+(L.length?'':'<p class="msg">Aucun résultat proche.</p>');
+    const acr=PL2.length?`<h2>Acteurs et réalisateurs</h2><div class="row">${PL2.map(p=>pCard(p.id,p.name,p.profile_path,(DEPT[p.known_for_department]||'')+(S.pa[p.id]?' · ♥':''))).join('')}</div>`:'';
+    box.innerHTML=row('💾 Sur ton serveur perso',srv)+(inc.length?row('Inclus dans tes abonnements ou gratuit',inc):(srv.length?'':'<p class="msg">Rien d\u2019inclus ou de gratuit pour cette recherche.</p>'))+acr+sgr+row('Autres résultats : payant, au cinéma, autres plateformes\u2026',rest)+(L.length||PL2.length?'':'<p class="msg">Aucun résultat proche.</p>');
   }catch(e){if(id==sid) box.innerHTML=`<p class="msg">${esc(e.message)}</p>`}
 }
 $('#sbtn').onclick=()=>SR.hidden?openS():closeS();
@@ -1595,12 +1608,13 @@ async function migrate(){
   S.mig=1; if(L.length) save(); else persist();
 }
 async function imp(files){
-  const st=$('#st'); let E=[], own=0; const D=[], dg=()=>D.length?'<br>'+D.map(esc).join('<br>'):'';
+  const st=$('#st'); let E=[], own=0, inv=0; const D=[], dg=()=>D.length?'<br>'+D.map(esc).join('<br>'):'';
   const mode=(document.querySelector('input[name=imode]:checked')||{}).value||'auto', tvm=(document.querySelector('input[name=itv]:checked')||{}).value||'first';
   for(const f of files){
     try{
       if(!/\.(csv|json|txt)$/i.test(f.name)){D.push(f.name+' : format non pris en charge, CSV, JSON ou TXT attendu'+(/\.zip$/i.test(f.name)?' (décompresse l\u2019archive d\u2019abord)':'')); continue}
       const t=await f.text();
+      if(INVH.test(t)){inv++; await svImp(t); continue}
       if(/\.json$/i.test(f.name)){
         const j=JSON.parse(t);
         if(j.app=='ma-tele'&&j.l){ Object.assign(S.ep,j.ep||{}); Object.assign(S.wd,j.wd||{}); Object.assign(S.nt,j.nt||{}); Object.assign(S.wt,j.wt||{}); Object.assign(S.stop,j.stop||{}); Object.assign(S.uf,j.uf||{}); Object.assign(S.ad,j.ad||{}); Object.assign(S.rw,j.rw||{}); bkImp(j); if(j.svc&&j.svc.length) S.svc=j.svc; for(const a in j.l) j.l[a].forEach(o=>{IT[o.type+o.id]=o; if(!(S.l[a]||[]).some(x=>x.type+x.id==o.type+o.id)){(S.l[a]=S.l[a]||[]).push(o); own++}}); continue }
@@ -1620,7 +1634,7 @@ async function imp(files){
     else{ if(e.rv) m.rv[rq]=e.rv; if(e.nt&&!m.nt) m.nt=e.nt; if(e.ep) m.eps.push(e.ep); else if(e.sp0) m.sps.push(e.sp0); else if(e.epRow) m.cnt++; if(e.cnt0) m.cnt=Math.max(m.cnt,e.cnt0); if(!e.todo) m.todo=false; if(e.d&&e.d>m.d) m.d=e.d; if(rq&&ed&&(!m.epd[rq]||ed<m.epd[rq])) m.epd[rq]=ed; if(e.d1&&(!m.d1||e.d1<m.d1)) m.d1=e.d1 }
   }
   E=[...mp.values()];
-  if(!E.length&&!own){st.innerHTML='Aucun titre reconnu dans ces fichiers.'+dg(); return}
+  if(!E.length&&!own){if(!inv) st.innerHTML='Aucun titre reconnu dans ces fichiers.'+dg(); return}
   let ok=0, i=0; const ko=[], c2={fv:0,fa:0,sd:0,s1:0,sa:0,sr:0};
   const W=async()=>{
     while(i<E.length){
@@ -1657,8 +1671,76 @@ async function imp(files){
   st.innerHTML=`<span class="ok">${ok} titre(s) importé(s)${own?`, ${own} repris d\u2019une sauvegarde`:''}.</span> ${bits.join(' \u00b7 ')}.`+(ko.length?` ${ko.length} non reconnu(s) sur TMDB : ${esc(ko.slice(0,30).join(', '))}${ko.length>30?'\u2026':''}.`:'')+dg();
   repairBox();
 }
+/* v41 : import de l'inventaire du serveur perso (CSV du script Inventaire-Videos). Sûr = marqué « Sur mon serveur » ; douteux = à valider ; sans année et non identifié = ignoré (considéré absent). */
+const INVH=/^\ufeff?"?Nom"?;"?Titre"?;"?Annee"?;"?Dossier"?/;
+const csvRow=l=>{const r=[]; let c='', q=false; for(let i=0;i<l.length;i++){const h=l[i]; if(q){if(h=='"'){if(l[i+1]=='"'){c+='"'; i++} else q=false} else c+=h} else if(h=='"') q=true; else if(h==';'){r.push(c); c=''} else c+=h} r.push(c); return r};
+const invClean=s=>{s=String(s||'').replace(/\.[a-z0-9]{2,4}$/i,'').replace(/[._]/g,' '); const y=(s.match(/\b(19|20)\d{2}\b/)||[''])[0]; s=s.replace(/[\(\[]\s*((?:19|20)\d{2})\s*[\)\]]/g,' $1 ').replace(/\([^)]*\)|\[[^\]]*\]/g,' ').split(/\b(?:(?:19|20)\d{2}|S\d{1,2}E\d{1,3}|\d{3,4}p|MULTi|FRENCH|TRUEFRENCH|VFF|VOF|VOSTFR|Hybrid|REMASTERED|Int[ée]gral)\b/i)[0]; return {t:s.replace(/[\s\-,:]+$/,'').replace(/\s+/g,' ').trim(),y}};
+const invTk=t=>norm(t).split(' ').filter(w=>w&&!/^\d+$/.test(w));
+const invCov=(a,b)=>{const A=invTk(a), B=new Set(invTk(b)); return A.length?A.filter(w=>B.has(w)).length/A.length:0};
+const invDg=t=>new Set((norm(t).match(/\d+/g)||[]));
+function invGroups(t){
+  const G=new Map();
+  t.split(/\r?\n/).slice(1).forEach(l=>{
+    if(!l.trim()) return; const [nom,,,dir]=csvRow(l); if(!nom||/plex versions/i.test(dir||'')) return;
+    const seg=(dir||'').split('\\').filter(Boolean), tv=/S\d{1,2}E\d{1,3}/i.test(nom)||seg.some(s=>/^(s[eé]ries?|saison\s*\d+|season\s*\d+)$/i.test(s));
+    let g;
+    if(tv){const s=[...seg].reverse().find(x=>!/^([a-z]:|s[eé]ries?|(saison|season|s)\s*\d+)$/i.test(x)); g=invClean(s||nom)}
+    else g=invClean(nom);
+    if(!g.t) return; const k=(tv?'tv':'movie')+'|'+norm(g.t)+'|'+g.y;
+    if(!G.has(k)) G.set(k,{type:tv?'tv':'movie',t:g.t,y:g.y,f:nom,n:0}); G.get(k).n++;
+  });
+  return [...G.values()];
+}
+async function invMatch(g){
+  const yk=g.type=='tv'?'first_air_date_year':'year', q=s=>api('/search/'+g.type,{query:g.t,...s}).then(r=>r.results||[]).catch(()=>[]);
+  let R=g.y?await q({[yk]:g.y}):[];
+  const ti=x=>x.title||x.name||'', or=x=>x.original_title||x.original_name||'', yr=x=>+(x.release_date||x.first_air_date||'').slice(0,4)||0;
+  const sc=x=>Math.max(sim(g.t,ti(x)),sim(g.t,or(x)),invCov(g.t,ti(x)),invCov(g.t,or(x)));
+  if(g.y){
+    const by=L=>L.filter(x=>Math.abs(yr(x)-g.y)<=1).sort((a,b)=>sc(b)-sc(a)||Math.abs(yr(a)-g.y)-Math.abs(yr(b)-g.y));
+    let C=by(R); if(!(C[0]&&sc(C[0])>=.8)){const R2=await q({}); R=R.concat(R2.filter(x=>!R.some(z=>z.id==x.id))); C=by(R)}
+    if(C[0]&&sc(C[0])>=.8) return {s:'ok',x:C[0]};
+    const b=(C[0]&&sc(C[0])>=.6)?C[0]:R.filter(x=>sc(x)>=.8&&Math.abs(yr(x)-g.y)<=2).sort((a,b)=>sc(b)-sc(a))[0]; return b?{s:'dt',x:b}:{s:'ko'};
+  }
+  R=await q({});
+  let P=R; if(P.some(x=>x.vote_count>=50)) P=P.filter(x=>x.vote_count>=5);
+  const ex=P.filter(x=>norm(ti(x))==norm(g.t)||norm(or(x))==norm(g.t));
+  if(ex.length==1) return {s:'ok',x:ex[0]};
+  if(ex.length>1) return {s:'ny'};
+  let C=P.filter(x=>Math.max(Math.min(invCov(g.t,ti(x)),invCov(ti(x),g.t)),Math.min(invCov(g.t,or(x)),invCov(or(x),g.t)))>=.8);
+  if(C.length>1){const D=invDg(g.t); C=C.filter(x=>[...invDg(ti(x))].every(d=>D.has(d)))}
+  return C.length==1?{s:'ok',x:C[0]}:{s:'ny'};
+}
+async function svImp(t){
+  const st=$('#st'); let z=$('#svbox'); if(!z){z=document.createElement('div'); z.id='svbox'; st.after(z)}
+  const G=invGroups(t), ok=[], dt=[], ny=[], ko=[]; let i=0;
+  z.innerHTML='';
+  await pool(G,async g=>{const m=await invMatch(g), o=m.x&&put(m.x,g.type); if(m.s=='ok'&&o){S.sv[wk(o)]='s'; remember(o); if(!ok.includes(o)) ok.push(o)} else if(m.s=='dt'&&o) dt.push({g,o}); else (m.s=='ny'?ny:ko).push(g); st.textContent=`Inventaire du serveur\u2026 ${++i}/${G.length}`},4);
+  save();
+  const nm=g=>esc(g.t+(g.y?' ('+g.y+')':''))+(g.n>1?` <small>(${g.n} fichiers)</small>`:'');
+  st.innerHTML=`<span class="ok">${plur(ok.length,'titre')} marqué${ok.length>1?'s':''} « Sur mon serveur ».</span>`+(dt.length?` ${dt.length} à vérifier ci-dessous.`:'');
+  z.innerHTML=(dt.length?`<h2>À vérifier</h2><p class="msg">Touche le titre proposé s\u2019il correspond à ton fichier. Sinon, laisse-le : il ne sera pas marqué.</p><div class="svdt">${dt.map(({g,o})=>`<div class="svir"><span>${nm(g)}</span><button class="pill" data-svok="${o.type+o.id}">${esc(o.title)}${o.year?' ('+o.year+')':''}</button></div>`).join('')}</div>`:'')
+    +(ny.length?`<details class="dp"><summary>Sans année, non identifiés : ${ny.length} (considérés absents du serveur)</summary><p class="msg">${ny.map(nm).join('<br>')}</p></details>`:'')
+    +(ko.length?`<details class="dp"><summary>Introuvables sur TMDB : ${ko.length}</summary><p class="msg">${ko.map(nm).join('<br>')}</p></details>`:'')
+    +(ok.length?`<details class="dp"><summary>Marqués : ${ok.length}</summary><p class="msg">${ok.map(o=>esc(o.title+(o.year?' ('+o.year+')':''))).join('<br>')}</p></details>`:'');
+  z.onclick=e=>{const b=e.target.closest('[data-svok]'); if(!b||b.classList.contains('on')) return; const o=IT[b.dataset.svok]; if(!o) return; S.sv[wk(o)]='s'; remember(o); save(); b.classList.add('on'); b.textContent='\u2713 '+b.textContent; toast('Noté : sur ton serveur perso')};
+}
+/* v42 : inventaire du serveur perso intégré (17/12/2026), marqué automatiquement une seule fois par appareil, sans manipulation. Douteux : S.svq (local) affichés dans Mon serveur. */
+const INV_ID='2026-12-17-1925', INV=[];
+let SVA=false;
+async function svAuto(){
+  if(SVA||!S.key||S.svInv==INV_ID||navigator.onLine===false) return; SVA=true;
+  const ok=new Set(), dt=[]; let ko=0;
+  await pool(INV.map(([type,t,y])=>({type,t,y,n:1})),async g=>{const m=await invMatch(g), o=m.x&&put(m.x,g.type); if(m.s=='ok'&&o){if(S.sv[wk(o)]!='s'){S.sv[wk(o)]='s'; remember(o)} ok.add(wk(o))} else if(m.s=='dt'&&o) dt.push([g.t+(g.y?' ('+g.y+')':''),slim(o)]); else if(m.s=='ko') ko++},4);
+  SVA=false; if(!ok.size&&ko==INV.length) return;
+  S.svInv=INV_ID; S.svq=dt; save();
+  toast(`${plur(ok.size,'titre')} de ton serveur marqué${ok.size>1?'s':''} « Sur mon serveur »`+(dt.length?` \u00b7 ${dt.length} à vérifier dans Mon serveur`:''));
+  if(CURT=='list'&&LMV=='srv') srvView(scrollY);
+}
+const svqBox=()=>{const Q=(S.svq||[]).filter(([,o])=>!S.sv[wk(o)]); return Q.length?`<h2>À vérifier <small>${Q.length}</small></h2><p class="msg">Fichiers de ton serveur pas reconnus avec certitude. Touche le titre proposé s\u2019il est bon, ou « Ignorer ».</p>${Q.map(([f,o])=>`<div class="svir"><span>${esc(f)}</span><button class="pill" data-svq="${wk(o)}">${esc(o.title)}${o.year?' ('+o.year+')':''}</button><button data-svqx="${wk(o)}">Ignorer</button></div>`).join('')}`:''};
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-svq],[data-svqx]'); if(!b) return; const k=b.dataset.svq||b.dataset.svqx, x=(S.svq||[]).find(([,o])=>wk(o)==k); if(!x) return; if(b.dataset.svq){S.sv[k]='s'; remember(x[1]); toast('Noté : sur ton serveur perso')} else S.svq=S.svq.filter(y=>y!==x); save(); srvView(scrollY); const n=document.querySelector('[data-svq]'); if(n) n.focus()});
 function exp(){
-  const b=new Blob([JSON.stringify({app:'ma-tele',l:S.l,ep:S.ep,wd:S.wd,nt:S.nt,wt:S.wt,stop:S.stop,uf:S.uf,ad:S.ad,rw:S.rw,fv:S.fv,hd:S.hd,co:S.co,ps:S.ps,vd:S.vd,sp:S.sp,cl:S.cl,mt:S.mt,pa:S.pa,svc:S.svc})],{type:'application/json'}), a=document.createElement('a');
+  const b=new Blob([JSON.stringify({app:'ma-tele',l:S.l,ep:S.ep,wd:S.wd,nt:S.nt,wt:S.wt,stop:S.stop,uf:S.uf,ad:S.ad,rw:S.rw,fv:S.fv,hd:S.hd,co:S.co,ps:S.ps,vd:S.vd,sp:S.sp,cl:S.cl,mt:S.mt,pa:S.pa,sv:S.sv,svc:S.svc})],{type:'application/json'}), a=document.createElement('a');
   a.href=URL.createObjectURL(b); a.download='ma-tele-donnees.json'; a.click();
 }
 function showReset(){
@@ -1674,7 +1756,7 @@ function resetAll(){
 }
 function imports(){
   V.innerHTML=`<h1>Importer mes titres déjà vus</h1>
-  <details class="dp"><summary>Formats acceptés et aide</summary><p class="msg">Choisis les fichiers exportés depuis ton ancienne appli. TV Time : décompresse l\u2019archive, puis prends tracking-prod-records-v2.csv (séries) et tracking-prod-records.csv (films). Moviebase : décompresse l’export et choisis tous ses fichiers CSV en une fois (watched.csv pour les vus avec la date de chaque épisode et les revisionnages, watchlist, favorites, lists, collection, hidden et ratings sont reconnus). Formats acceptés : CSV (TV Time, Moviebase, IMDb, Letterboxd, liste Titre/Année), JSON (Trakt) et TXT (un titre par ligne). Les films sont cochés comme vus. Pour les séries, les épisodes vus sont cochés (ou toutes les saisons déjà diffusées si le fichier ne donne que la série). La date de visionnage est reprise quand le fichier la contient.</p></details>
+  <details class="dp"><summary>Formats acceptés et aide</summary><p class="msg">Choisis les fichiers exportés depuis ton ancienne appli. TV Time : décompresse l\u2019archive, puis prends tracking-prod-records-v2.csv (séries) et tracking-prod-records.csv (films). Moviebase : décompresse l’export et choisis tous ses fichiers CSV en une fois (watched.csv pour les vus avec la date de chaque épisode et les revisionnages, watchlist, favorites, lists, collection, hidden et ratings sont reconnus). Formats acceptés : CSV (TV Time, Moviebase, IMDb, Letterboxd, liste Titre/Année), JSON (Trakt) et TXT (un titre par ligne). Les films sont cochés comme vus. Pour les séries, les épisodes vus sont cochés (ou toutes les saisons déjà diffusées si le fichier ne donne que la série). La date de visionnage est reprise quand le fichier la contient. Inventaire du serveur perso (CSV du script Inventaire-Videos) : les titres reconnus sont marqués « Sur mon serveur », les douteux sont à valider.</p></details>
   <details class="dp"><summary>Options d'import</summary><div class="opts"><p class="msg"><b>Que contiennent ces fichiers ?</b></p>
   <label><input type="radio" name="imode" value="auto" checked> Automatique, selon le nom du fichier (watchlist = à regarder, favorites = favoris, lists = listes perso, collection, hidden = titres masqués)</label>
   <label><input type="radio" name="imode" value="seen"> Des contenus déjà vus</label>
@@ -1818,18 +1900,18 @@ function snap(){
   for(const n of ['todo','doing','seen']) for(const o of S.l[n]) if(!(o.type=='tv'&&n!='todo')) l[wk(o)]=[n,o];
   const ep=new Set(); for(const id in S.ep) for(const sn in S.ep[id]) for(const e of S.ep[id][sn]) ep.add(id+':'+sn+':'+e);
   for(const o of Object.values(S.l).flat()) if(o.type=='tv'&&hasEp(o)) it[wk(o)]=o;
-  return {l,it,ep,wd:{...S.wd},wt:{...S.wt},nt:{...S.nt},stop:{...S.stop},uf:{...S.uf},ad:{...S.ad},svc:new Set(S.svc||[]),nm:S.sn?{n:S.sn}:{},rw:Object.fromEntries(Object.entries(S.rw).filter(([k,v])=>v.length).map(([k,v])=>[k,v.join(',')])),fv:{...S.fv},hd:{...S.hd},co:{...S.co},ps:{...S.ps},vd:{...S.vd},sp:spSet(),cl:clSnap(),mt:mtSnap(),pa:{...S.pa}};
+  return {l,it,ep,wd:{...S.wd},wt:{...S.wt},nt:{...S.nt},stop:{...S.stop},uf:{...S.uf},ad:{...S.ad},svc:new Set(S.svc||[]),nm:S.sn?{n:S.sn}:{},rw:Object.fromEntries(Object.entries(S.rw).filter(([k,v])=>v.length).map(([k,v])=>[k,v.join(',')])),fv:{...S.fv},hd:{...S.hd},co:{...S.co},ps:{...S.ps},vd:{...S.vd},sp:spSet(),cl:clSnap(),mt:mtSnap(),pa:{...S.pa},sv:{...S.sv}};
 }
 const slim=o=>({id:o.id,type:o.type,title:o.title,year:o.year,poster:o.poster,g:o.g});
 function toPayload(m){
   const l={}; for(const k of Object.keys(m.l).sort()){const [n,o]=m.l[k]; l[k]=[n,slim(o)]}
   const it={}; for(const k of Object.keys(m.it).sort()) it[k]=slim(m.it[k]);
-  return {v:2,l,it,ep:[...m.ep].sort(),wd:srt(m.wd),wt:srt(m.wt),nt:srt(m.nt),stop:srt(m.stop),uf:srt(m.uf||{}),ad:srt(m.ad),svc:[...m.svc].sort(),nm:srt(m.nm||{}),rw:srt(m.rw||{}),fv:srt(m.fv||{}),hd:srt(m.hd||{}),co:srt(m.co||{}),ps:srt(m.ps||{}),vd:vdPack(m.vd||{}),sp:[...(m.sp||[])].sort(),cl:Object.fromEntries(Object.keys(m.cl||{}).sort().map(k=>{const x=m.cl[k]; return [k,{n:String(x.n||''),it:(x.it||[]).slice(),t:+x.t||0}]})),mt:mtPrune(m),pa:srt(m.pa||{})};
+  return {v:2,l,it,ep:[...m.ep].sort(),wd:srt(m.wd),wt:srt(m.wt),nt:srt(m.nt),stop:srt(m.stop),uf:srt(m.uf||{}),ad:srt(m.ad),svc:[...m.svc].sort(),nm:srt(m.nm||{}),rw:srt(m.rw||{}),fv:srt(m.fv||{}),hd:srt(m.hd||{}),co:srt(m.co||{}),ps:srt(m.ps||{}),vd:vdPack(m.vd||{}),sp:[...(m.sp||[])].sort(),cl:Object.fromEntries(Object.keys(m.cl||{}).sort().map(k=>{const x=m.cl[k]; return [k,{n:String(x.n||''),it:(x.it||[]).slice(),t:+x.t||0}]})),mt:mtPrune(m),pa:srt(m.pa||{}),sv:srt(m.sv||{})};
 }
 function fromPayload(p){
   const l={}, it={...(p.it||{})};
   for(const k in (p.l||{})){const [n,o]=p.l[k]; if(o.type=='tv'&&n!='todo') it[k]=o; else l[k]=[n,o]}
-  return {l,it,ep:new Set(p.ep||[]),wd:p.wd||{},wt:p.wt||{},nt:p.nt||{},stop:p.stop||{},uf:p.uf||{},ad:p.ad||{},svc:new Set(p.svc||[]),nm:p.nm||{},rw:p.rw||{},fv:p.fv,hd:p.hd,co:p.co,ps:p.ps,vd:p.vd?vdUnpack(p.vd):undefined,sp:p.sp?new Set(p.sp):undefined,cl:p.cl,mt:p.mt,pa:p.pa};
+  return {l,it,ep:new Set(p.ep||[]),wd:p.wd||{},wt:p.wt||{},nt:p.nt||{},stop:p.stop||{},uf:p.uf||{},ad:p.ad||{},svc:new Set(p.svc||[]),nm:p.nm||{},rw:p.rw||{},fv:p.fv,hd:p.hd,co:p.co,ps:p.ps,vd:p.vd?vdUnpack(p.vd):undefined,sp:p.sp?new Set(p.sp):undefined,cl:p.cl,mt:p.mt,pa:p.pa,sv:p.sv};
 }
 function mergeSet(b,a,c){
   const out=new Set(b);
@@ -1849,7 +1931,7 @@ function mergeMap(b,a,c,eq=(x,y)=>x===y){
   }
   return out;
 }
-const mergeAll=(b,a,c)=>({l:mergeMap(b.l,a.l,c.l,(x,y)=>x[0]===y[0]),it:mergeMap(b.it,a.it,c.it,()=>true),ep:mergeSet(b.ep,a.ep,c.ep),wd:mergeMap(b.wd,a.wd,c.wd),wt:mergeMap(b.wt,a.wt,c.wt),nt:mergeMap(b.nt,a.nt,c.nt),stop:mergeMap(b.stop,a.stop,c.stop),uf:mergeMap(b.uf||{},a.uf||{},c.uf||{}),ad:mergeMap(b.ad,a.ad,c.ad),svc:mergeSet(b.svc,a.svc,c.svc),nm:mergeMap(b.nm||{},a.nm||{},c.nm||{}),rw:mergeMap(b.rw||{},a.rw||{},c.rw||{}),fv:mergeMap(b.fv||{},a.fv||{},c.fv||{}),hd:mergeMap(b.hd||{},a.hd||{},c.hd||{}),co:mergeMap(b.co||{},a.co||{},c.co||{}),ps:mergeMap(b.ps||{},a.ps||{},c.ps||{}),vd:mergeMap(b.vd||{},a.vd||{},c.vd||{}),sp:mergeSet(b.sp||new Set(),a.sp||new Set(),c.sp||new Set()),cl:mergeMap(b.cl||{},a.cl||{},c.cl||{},(x,y)=>JSON.stringify(x)===JSON.stringify(y)),mt:mtMerge(b.mt||{},a.mt||{},c.mt||{}),pa:mergeMap(b.pa||{},a.pa||{},c.pa||{})});
+const mergeAll=(b,a,c)=>({l:mergeMap(b.l,a.l,c.l,(x,y)=>x[0]===y[0]),it:mergeMap(b.it,a.it,c.it,()=>true),ep:mergeSet(b.ep,a.ep,c.ep),wd:mergeMap(b.wd,a.wd,c.wd),wt:mergeMap(b.wt,a.wt,c.wt),nt:mergeMap(b.nt,a.nt,c.nt),stop:mergeMap(b.stop,a.stop,c.stop),uf:mergeMap(b.uf||{},a.uf||{},c.uf||{}),ad:mergeMap(b.ad,a.ad,c.ad),svc:mergeSet(b.svc,a.svc,c.svc),nm:mergeMap(b.nm||{},a.nm||{},c.nm||{}),rw:mergeMap(b.rw||{},a.rw||{},c.rw||{}),fv:mergeMap(b.fv||{},a.fv||{},c.fv||{}),hd:mergeMap(b.hd||{},a.hd||{},c.hd||{}),co:mergeMap(b.co||{},a.co||{},c.co||{}),ps:mergeMap(b.ps||{},a.ps||{},c.ps||{}),vd:mergeMap(b.vd||{},a.vd||{},c.vd||{}),sp:mergeSet(b.sp||new Set(),a.sp||new Set(),c.sp||new Set()),cl:mergeMap(b.cl||{},a.cl||{},c.cl||{},(x,y)=>JSON.stringify(x)===JSON.stringify(y)),mt:mtMerge(b.mt||{},a.mt||{},c.mt||{}),pa:mergeMap(b.pa||{},a.pa||{},c.pa||{}),sv:mergeMap(b.sv||{},a.sv||{},c.sv||{})});
 function applyM(m){
   const old=new Map(); Object.values(S.l).flat().forEach(o=>old.set(wk(o),o));
   const L={todo:[],doing:[],seen:[],liked:S.l.liked||[]};
@@ -1858,7 +1940,7 @@ function applyM(m){
   for(const x of m.ep){const [id,sn,e]=x.split(':'); if(!(+e>0)) continue; ep[id]=ep[id]||{}; ep[id][sn]=ep[id][sn]||[]; ep[id][sn].push(+e)}
   for(const id in ep) for(const sn in ep[id]) ep[id][sn].sort((a,b)=>a-b);
   S.l=L; S.ep=ep; S.wd=m.wd; S.wt=m.wt; S.nt=m.nt; S.stop=m.stop; S.uf=m.uf||{}; S.ad=m.ad; if(m.svc.size) S.svc=[...m.svc]; S.sn=(m.nm&&m.nm.n)||''; showSn(); S.rw=Object.fromEntries(Object.entries(m.rw||{}).map(([k,v])=>[k,String(v).split(',')]));
-  S.fv=m.fv||{}; S.hd=m.hd||{}; S.co=m.co||{}; S.ps=m.ps||{}; S.vd=m.vd||{}; S.cl=m.cl||{}; S.mt=m.mt||{}; S.pa=m.pa||{}; S.sp={}; for(const x of (m.sp||[])){const [id,e]=x.split(':'); if(+e>0) (S.sp[id]=S.sp[id]||[]).push(+e)} for(const k in S.mt){const o=S.mt[k]; if(o&&!IT[o.type+o.id]) IT[o.type+o.id]=o}
+  S.fv=m.fv||{}; S.hd=m.hd||{}; S.co=m.co||{}; S.ps=m.ps||{}; S.vd=m.vd||{}; S.cl=m.cl||{}; S.mt=m.mt||{}; S.pa=m.pa||{}; S.sv=m.sv||{}; S.sp={}; for(const x of (m.sp||[])){const [id,e]=x.split(':'); if(+e>0) (S.sp[id]=S.sp[id]||[]).push(+e)} for(const k in S.mt){const o=S.mt[k]; if(o&&!IT[o.type+o.id]) IT[o.type+o.id]=o}
   for(const [k,o0] of Object.entries(m.it)){
     if(!ep[k.slice(1)]) continue;
     const o=old.get(k)||o0; IT[o.type+o.id]=o; placeTv(o);
@@ -1974,7 +2056,7 @@ function syBox(){
    S.ps affiche choisie {clé:chemin TMDB}, S.vd date du 1er visionnage {'m'+id ou 't'+id+':'+saison+':'+épisode : 'AAAA-MM-JJ'},
    S.sp épisodes spéciaux vus (saison 0, hors progression) {id:[n°]}, S.cl listes perso {id:{n,it:[clés],t}}, S.mt fiches minimales des titres cités.
    Locales (cet appareil) : S.hm accueil, S.nf notifications, S.lv nouveautés lues, caches S.bc, S.cc, S.cid, S.sgq. */
-const NEWF=['fv','hd','co','ps','vd','sp','cl','mt','pa'];
+const NEWF=['fv','hd','co','ps','vd','sp','cl','mt','pa','sv'];
 const pst=o=>(S.ps&&S.ps[wk(o)])||o.poster;
 const hid=o=>!!S.hd[wk(o)];
 const isTV=()=>document.documentElement.dataset.device=='tv';
@@ -2117,7 +2199,7 @@ function selBar(){
   if(!SELON){if(z) z.style.display='none'; return}
   if(!z){z=document.createElement('div'); z.id='selbar'; document.body.appendChild(z)}
   const n=SELM.size, inL=CURT=='list'&&LMV=='lists'&&LCUR&&S.cl[LCUR];
-  z.innerHTML=`<span class="selc">${n?plur(n,'titre')+' sélectionné'+(n>1?'s':''):'Choisis les titres à modifier'}</span>`+(n?[['seen','Vu…'],['unseen','Non vu…'],['todo','À regarder'],['fv','♥ Favoris'],['cl','Liste…'],['co','Collection'],['hd','Masquer']].concat(inL?[['rml','Retirer de la liste']]:[]).map(([a,t])=>`<button class="pill" data-sa="${a}">${t}</button>`).join(''):'')+'<button class="pill" data-sa="all">Tout sélectionner</button><button class="pill" data-sa="end">Terminer</button>';
+  z.innerHTML=`<span class="selc">${n?plur(n,'titre')+' sélectionné'+(n>1?'s':''):'Choisis les titres à modifier'}</span>`+(n?[['seen','Vu…'],['unseen','Non vu…'],['todo','À regarder'],['fv','♥ Favoris'],['cl','Liste…'],['co','Collection'],['svw','⬇ À télécharger'],['svs','💾 Serveur'],['hd','Masquer']].concat(inL?[['rml','Retirer de la liste']]:[]).map(([a,t])=>`<button class="pill" data-sa="${a}">${t}</button>`).join(''):'')+'<button class="pill" data-sa="all">Tout sélectionner</button><button class="pill" data-sa="end">Terminer</button>';
   z.style.display='flex';
 }
 function done2(msg){save(); selMode(false); liveRefresh(); toast(msg)}
@@ -2131,6 +2213,7 @@ async function selAct(a){
   if(a=='todo'){let n=0; for(const o of L){if(isWatched(o)) continue; delete S.hd[wk(o)]; if(!S.l.todo.some(x=>x.type==o.type&&x.id==o.id)){S.l.todo.push(o); S.ad[wk(o)]=Date.now(); n++}} done2(n?plur(n,'titre')+' ajouté'+(n>1?'s':'')+' à « À regarder »':'Déjà dans « À regarder » ou déjà vus'); return}
   if(a=='fv'){const r=allIn(S.fv); L.forEach(o=>{const w=wk(o); if(r) delete S.fv[w]; else if(!S.fv[w]){S.fv[w]=Date.now(); remember(o)}}); done2(r?'Retirés des favoris':'Ajoutés aux favoris'); return}
   if(a=='co'){const r=allIn(S.co); L.forEach(o=>{const w=wk(o); if(r) delete S.co[w]; else if(!(w in S.co)){S.co[w]=''; remember(o)}}); done2(r?'Retirés de la collection':'Ajoutés à ta collection'); return}
+  if(a=='svw'||a=='svs'){const v=a[2], r=W.every(w=>S.sv[w]==v); L.forEach(o=>{const w=wk(o); if(r) delete S.sv[w]; else{S.sv[w]=v; remember(o)}}); svBadge(L); done2(r?'Retirés du serveur perso':v=='s'?'Notés : sur ton serveur perso':'Ajoutés à « À télécharger »'); return}
   if(a=='hd'){const r=allIn(S.hd); L.forEach(o=>{const w=wk(o); if(r) delete S.hd[w]; else{S.hd[w]=Date.now(); remember(o)}}); done2(r?'Affichés à nouveau':'Masqués : ils ne te seront plus proposés'); return}
   if(a=='cl'){L.forEach(remember); clPop(W); POPCB=()=>{selMode(false); liveRefresh()}; return}
   if(a=='rml'){const l=S.cl[LCUR]; if(l){l.it=l.it.filter(w=>!W.includes(w)); l.t=Date.now()} done2('Retirés de la liste')}
@@ -2152,12 +2235,12 @@ function bulkUnseen(L){for(const o of L){if(o.type=='movie'){S.l.seen=S.l.seen.f
 /* ---------- Ma liste : Suivis, Favoris, Mes listes, Collection, Masqués ---------- */
 let LMV='follow', LCUR=null, LPK=null;
 const COF={dvd:'DVD',bluray:'Blu-ray','4k':'4K Ultra HD',num:'Numérique',autre:'Autre'};
-const lseg=()=>`<div class="pv tabs2">${[['follow','Suivis'],['fav','Favoris'],['lists','Mes listes'],['coll','Collection'],['hid','Masqués']].map(([v,t])=>`<button class="pill ${LMV==v?'on':''}" data-lmv="${v}">${t}</button>`).join('')}</div>`;
+const lseg=()=>`<div class="pv tabs2">${[['follow','Suivis'],['fav','Favoris'],['lists','Mes listes'],['coll','Collection'],['srv','Mon serveur'],['hid','Masqués']].map(([v,t])=>`<button class="pill ${LMV==v?'on':''}" data-lmv="${v}">${t}</button>`).join('')}</div>`;
 const objs=ks=>ks.map(keyO).filter(Boolean);
 const byTs=m=>Object.keys(m).sort((a,b)=>(m[b]||0)-(m[a]||0));
 const newId=()=>'l'+Date.now().toString(36)+Math.random().toString(36).slice(2,5);
 function listX(){
-  const y0=scrollY; if(LMV=='lists') return listsView(y0);
+  const y0=scrollY; if(LMV=='lists') return listsView(y0); if(LMV=='srv') return srvView(y0);
   let L, em;
   if(LMV=='fav'){L=objs(byTs(S.fv)); em='Aucun favori pour l’instant. Dans la fiche d’un titre, touche « ♡ Favori ». Les favoris sont à part du suivi : un film vu ou une série terminée peut rester en favori.'}
   else if(LMV=='coll'){L=objs(Object.keys(S.co)).sort((a,b)=>String(a.title).localeCompare(String(b.title),'fr')); em='Aucun titre dans ta collection. Dans la fiche, « Collection » note les titres que tu possèdes (DVD, Blu-ray, 4K, numérique).'}
@@ -2199,6 +2282,19 @@ function clPop(ws){
 function afterCl(){save(); mark(); if(CURT=='list') list(); else if(CURT=='home') liveRefresh()}
 function clCreate(){const i=$('#lnm'), n=i&&i.value.trim(); if(!n){if(i) i.focus(); return} const id=newId(); S.cl[id]={n,it:(LPK||[]).slice(),t:Date.now()}; afterCl(); clPop(LPK); refocus(`#pop [data-ltg="${id}"]`); toast(`Ajouté à « ${n} »`)}
 function clTog(id){const l=S.cl[id]; if(!l||!LPK) return; const all=LPK.every(w=>l.it.includes(w)); if(all) l.it=l.it.filter(w=>!LPK.includes(w)); else LPK.forEach(w=>{if(!l.it.includes(w)) l.it.push(w)}); l.t=Date.now(); afterCl(); clPop(LPK); refocus(`#pop [data-ltg="${id}"]`); toast(all?`Retiré de « ${l.n} »`:`Ajouté à « ${l.n} »`)}
+/* v40 : serveur perso. S.sv {clé:'w'|'s'} : w = à télécharger, s = sur le serveur (titre entier). Affiché à part : jamais compté comme un abonnement. */
+const SVF={w:'⬇ À télécharger',s:'💾 Sur mon serveur'};
+function srvView(y0){
+  const by=v=>fl(objs(Object.keys(S.sv).filter(w=>S.sv[w]==v))).sort((a,b)=>String(a.title).localeCompare(String(b.title),'fr'));
+  const W=by('w'), H=by('s'), n=W.length+H.length;
+  const sec=(t,L,em)=>`<h2>${t} <small>${L.length}</small></h2>`+(L.length?`<div class="row wrap">${L.map(card).join('')}</div>`:`<p class="msg">${em}</p>`);
+  V.innerHTML=`<h1>Ma liste <small>${plur(n,'titre')}</small></h1>`+lseg()+`<div class="tb">${ftBar()}${selBtn()}</div>`+sec('⬇ À télécharger',W,'Rien à télécharger. Dans la fiche d’un titre payant, touche « Serveur » puis « À télécharger ».')+'<p id="svinc" class="ok" hidden></p>'+sec('💾 Sur mon serveur',H,'Aucun titre sur ton serveur. Dans la fiche, touche « Serveur » puis « Sur mon serveur ».')+svqBox();
+  scrollTo(0,y0||0);
+  if(W.length){const A=new Map(); pool(W.slice(),async o=>{try{A.set(o,await avail(o))}catch(e){}},4).then(()=>{const z=$('#svinc'); if(!z||CURT!='list'||LMV!='srv') return; const I=W.filter(o=>{const x=A.get(o); return x&&(x.sub.length||x.free.length)}); if(I.length){z.textContent='Maintenant inclus dans tes abonnements ou gratuit, inutile de télécharger : '+I.map(o=>o.title).join(', '); z.hidden=false}}).catch(()=>{})}
+}
+function svPop(o){const w=wk(o), cur=S.sv[w]; openPop('sv',`<div class="pbx"><p><b>Serveur perso</b></p><p class="msg">« ${esc(o.title)} »${o.type=='tv'?' (série entière)':''}</p><div class="cll">${Object.entries(SVF).map(([k,t])=>`<button class="pill ${cur===k?'on':''}" data-svf="${k}">${cur===k?'✓ ':''}${t}</button>`).join('')}</div><div class="acts">${cur?'<button data-svf="x">Retirer</button>':''}<button data-pcl="1">Fermer</button></div></div>`)}
+function svBadge(L){L.forEach(o=>{const k=o.type+o.id; document.querySelectorAll(`.card[data-k="${k}"] .bd`).forEach(z=>{const a=AV[k]; if(a) z.innerHTML=bd(a,o)})})}
+function svSet(v){const o=IT[CUR]; if(!o) return; const w=wk(o); if(v=='x') delete S.sv[w]; else{S.sv[w]=v; remember(o)} save(); closePop(); mark(); svBadge([o]); liveRefresh(); toast(v=='x'?'Retiré du serveur perso':v=='s'?'Noté : sur ton serveur perso':'Ajouté à « À télécharger »')}
 function coPop(o){const w=wk(o), cur=S.co[w]; openPop('co',`<div class="pbx"><p><b>Collection</b></p><p class="msg">Tu possèdes « ${esc(o.title)} » ? Choisis le support.</p><div class="cll">${Object.entries(COF).map(([k,t])=>`<button class="pill ${cur===k?'on':''}" data-cof="${k}">${cur===k?'✓ ':''}${t}</button>`).join('')}<button class="pill ${cur===''?'on':''}" data-cof="-">${cur===''?'✓ ':''}Sans préciser</button></div><div class="acts">${w in S.co?'<button data-cof="x">Retirer de ma collection</button>':''}<button data-pcl="1">Fermer</button></div></div>`)}
 function coSet(v){const o=IT[CUR]; if(!o) return; const w=wk(o); if(v=='x') delete S.co[w]; else{S.co[w]=v=='-'?'':v; remember(o)} save(); closePop(); mark(); liveRefresh(); toast(v=='x'?'Retiré de ta collection':'Dans ta collection')}
 async function psPop(o){
@@ -2796,6 +2892,7 @@ const CX={
   ltg:v=>clTog(v),
   lcr:()=>clCreate(),
   cof:v=>coSet(v),
+  svf:v=>svSet(v),
   psel:v=>psSet(v),
   psr:()=>psSet(''),
   nfon:()=>nfOn(),
@@ -2820,6 +2917,7 @@ function markX(b,a,o){
   if(a=='fv') return on(S.fv[w],S.fv[w]?'♥ Favori':'♡ Favori');
   if(a=='hd') return on(S.hd[w],S.hd[w]?'Masqué':'Masquer');
   if(a=='co') return on(w in S.co,'Collection'+(S.co[w]?' · '+COF[S.co[w]]:''));
+  if(a=='sv'){const v=S.sv[w], l=$('#svl'); if(l) l.textContent=v=='s'?'💾 Sur ton serveur perso':v=='w'?'⬇ À télécharger sur ton serveur perso':''; return on(v,v=='s'?'💾 Sur mon serveur':v=='w'?'⬇ À télécharger':'Serveur')}
   if(a=='cl'){const n=Object.values(S.cl).filter(l=>l&&(l.it||[]).includes(w)).length; return on(n,n?(n>1?n+' listes':'1 liste'):'+ Liste')}
   if(a=='ps') return on(S.ps[w],null);
   if(a=='bt'){const x=XT[o.type+o.id]; b.hidden=!(x&&x.vids.length); return true}
@@ -2832,6 +2930,7 @@ function actX(a){
   if(a=='fv'){if(S.fv[w]) delete S.fv[w]; else{S.fv[w]=Date.now(); remember(o)} save(); mark(); liveRefresh(); toast(S.fv[w]?'Ajouté à tes favoris':'Retiré de tes favoris'); return true}
   if(a=='hd'){if(S.hd[w]) delete S.hd[w]; else{S.hd[w]=Date.now(); remember(o)} save(); mark(); liveRefresh(); toast(S.hd[w]?'Masqué : il n’apparaît plus dans le catalogue, les suggestions, le calendrier ni tes listes':'Affiché à nouveau'); return true}
   if(a=='co'){coPop(o); return true}
+  if(a=='sv'){svPop(o); return true}
   if(a=='cl'){remember(o); clPop([w]); return true}
   if(a=='ps'){psPop(o); return true}
   if(a=='bt'){btPop(o); return true}
@@ -2843,7 +2942,7 @@ function actX(a){
 /* ---------- Synchro des nouvelles données ---------- */
 const spSet=()=>{const s=new Set(); for(const id in S.sp) for(const e of (S.sp[id]||[])) s.add(id+':'+e); return s};
 const clSnap=()=>{const o={}; for(const id in S.cl){const x=S.cl[id]; if(x) o[id]={n:String(x.n||''),it:(x.it||[]).slice(),t:+x.t||0}} return o};
-const mtRefs=m=>{const s=new Set([...Object.keys(m.fv||{}),...Object.keys(m.hd||{}),...Object.keys(m.co||{}),...Object.keys(m.ps||{})]); for(const id in (m.cl||{})) ((m.cl[id]||{}).it||[]).forEach(k=>s.add(k)); return s};
+const mtRefs=m=>{const s=new Set([...Object.keys(m.fv||{}),...Object.keys(m.hd||{}),...Object.keys(m.co||{}),...Object.keys(m.ps||{}),...Object.keys(m.sv||{})]); for(const id in (m.cl||{})) ((m.cl[id]||{}).it||[]).forEach(k=>s.add(k)); return s};
 const mtSnap=()=>{const o={}; for(const k of mtRefs(S)){const x=S.mt[k]||keyO(k); if(x) o[k]=slim(x)} return o};
 /* Fiches minimales : on n'efface jamais (union), la version distante l'emporte pour que tous les appareils convergent */
 const mtMerge=(b,a,c)=>Object.assign({},b,a,c);
@@ -2874,7 +2973,7 @@ function kindApply(o,e){
 }
 function impPos(){for(const id in IMPPOS){const l=S.cl[id], P=IMPPOS[id]; if(l) l.it.sort((a,b)=>(a in P?P[a]:1e9)-(b in P?P[b]:1e9))} IMPPOS={}}
 function bkImp(j){
-  ['fv','hd','co','ps','vd','mt'].forEach(f=>{if(j[f]&&typeof j[f]=='object') Object.assign(S[f],j[f])});
+  ['fv','hd','co','ps','vd','mt','sv'].forEach(f=>{if(j[f]&&typeof j[f]=='object') Object.assign(S[f],j[f])});
   for(const id in (j.sp||{})){const a=S.sp[id]=S.sp[id]||[]; (j.sp[id]||[]).forEach(n=>{if(!a.includes(+n)) a.push(+n)})}
   for(const id in (j.cl||{})){const x=j.cl[id]; if(!x||!Array.isArray(x.it)) continue; const l=S.cl[id]; if(!l) S.cl[id]={n:String(x.n||'Liste'),it:x.it.slice(),t:+x.t||Date.now()}; else{x.it.forEach(w=>{if(!l.it.includes(w)) l.it.push(w)}); l.t=Date.now()}}
   for(const k in S.mt){const o=S.mt[k]; if(o&&!IT[o.type+o.id]) IT[o.type+o.id]=o}
@@ -2991,6 +3090,7 @@ M.addEventListener('wheel',e=>{const r=e.target.closest('.srow'); if(r&&r.scroll
   if(S.syncId&&S.key){ V.innerHTML='<p class="msg">Synchronisation\u2026</p>'; await Promise.race([syncNow(),new Promise(r=>setTimeout(r,4000))]) }
   const g0=go(S.key&&S.svc.length?hashTab():'settings'); if(HS) g0.then(hashAct);
   migrate().catch(()=>{});
+  svAuto().catch(()=>{SVA=false});
 })();
 setInterval(()=>{if(S.syncId&&!document.hidden) syncNow()},20000);
 document.addEventListener('visibilitychange',()=>{if(S.syncId&&!document.hidden) syncNow()});
