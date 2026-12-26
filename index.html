@@ -9,7 +9,7 @@
 <link rel="icon" type="image/png" href="icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<title>Appli Suivi Film / Séries v44</title>
+<title>Appli Suivi Film / Séries v45</title>
 <style>
 :root{--bg:#0e2230;--sf:#19384a;--tx:#eef4f1;--mu:#9fb7c4;--gold:#ffc857;--mint:#7fd6b0}
 *{box-sizing:border-box}
@@ -732,7 +732,7 @@ html[data-device=tablet][data-orient=port] .hr #sy{min-width:2.4rem;padding:0 .3
 </head>
 <body>
 <header>
-  <b><img class="hlg" src="icon-192.png" alt="">Appli Suivi Film / Séries <small class="ver">v44</small></b>
+  <b><img class="hlg" src="icon-192.png" alt="">Appli Suivi Film / Séries <small class="ver">v45</small></b>
   <button class="tab ht" data-t="home">Accueil</button>
   <button class="tab ht" data-t="list">Ma liste</button>
   <button class="tab ht" data-t="actors">Acteurs</button>
@@ -1579,6 +1579,25 @@ function variants(q){
 }
 function openS(){SL=document.activeElement; SR.style.top=document.querySelector('header').offsetHeight+'px'; SR.style.bottom=$('#bn').offsetHeight+'px'; clearTimeout(tm); sid++; $('#sq').value=''; $('#sres').innerHTML=''; SR.hidden=false; $('#sft').innerHTML=ftBar(); $('#sq').focus()}
 function closeS(){SR.hidden=true; if(SL&&document.contains(SL)) SL.focus()}
+/* Pertinence de la loupe : la ressemblance avec le texte tapé reste le premier critère, puis ce qui colle au profil (0,2 au plus), puis la popularité (0,08 au plus).
+   Profil : en cours, à regarder, favori, déjà vu (avec la note), liste perso, collection ou serveur, saga commencée, genres les plus regardés. Un titre masqué passe après. */
+const GEQ={10759:[28,12],10765:[878,14],10768:[10752],10762:[10751]}; /* genres des séries → genres des films */
+function profil(){
+  const ids=a=>new Set((a||[]).map(wk)), D=ids(S.l.doing), T=ids(S.l.todo), V=ids(S.l.seen), P=new Set(), sg=new Set(), G={};
+  Object.values(S.cl||{}).forEach(l=>(l.it||[]).forEach(w=>P.add(w)));
+  S.l.seen.forEach(o=>{const c=o.type=='movie'&&S.bc[o.id], x=c&&S.cc[c[0]]; if(x) (x.parts||[]).forEach(p=>sg.add('m'+p.id))});
+  const gs=L=>[...new Set((L||[]).flatMap(g=>GEQ[g]||[+g]))].filter(Boolean);
+  allO().forEach(o=>{const w=wk(o), n=S.nt[w], k=S.hd[w]||off(o)||(n!==undefined&&n<5)?0:(S.fv[w]||n>=8?2:1); gs([o.g]).forEach(g=>{G[g]=(G[g]||0)+k})});
+  const mx=Math.max(1,...Object.values(G));
+  return (o,gi)=>{
+    const w=wk(o), n=S.nt[w], L=gs(gi&&gi.length?gi:[o.g]); let b=0; const up=x=>{if(x>b) b=x};
+    if(!off(o)){if(D.has(w)) up(.15); if(T.has(w)) up(.14); if(V.has(w)) up(.11+(n===undefined?0:(n-5)*.006))} else up(.04);
+    if(S.fv[w]) up(.15); if(P.has(w)||w in S.co||S.sv[w]) up(.1); if(sg.has(w)) up(.08);
+    if(L.length) b+=.05*L.reduce((a,g)=>a+(G[g]||0)/mx,0)/L.length;
+    return S.hd[w]?-.2:b;
+  };
+}
+const popB=y=>Math.min(.08,.032*Math.log10(1+(y.popularity||0)));
 let SQL='';
 async function runS(q){
   const id=++sid, box=$('#sres'); q=q.trim(); if(q!=SQL){SQL=q; SR.scrollTop=0}
@@ -1594,13 +1613,16 @@ async function runS(q){
     if(sp.length&&lists.slice(0,variants(q).length).flat().filter(y=>y&&(y.media_type=='movie'||y.media_type=='tv')&&simY(q,y)>=.85).length<2){lists.push(...await Promise.all(sp.map(v=>api('/search/multi',{query:v}).then(r=>r.results||[]).catch(()=>[])))); if(id!=sid) return}
     const m=new Map(), pm=new Map();
     lists.flat().forEach(y=>{if(y&&y.media_type=='person'){const sc=sim(q,y.name||''); if(sc>.55&&(!pm.has(y.id)||pm.get(y.id).sc<sc)) pm.set(y.id,{y,sc})}});
-    const PL2=[...pm.values()].sort((a,b)=>(b.sc+Math.min((b.y.popularity||0)/100,.2))-(a.sc+Math.min((a.y.popularity||0)/100,.2))).slice(0,12).map(x=>x.y);
+    const PL2=[...pm.values()].sort((a,b)=>(b.sc+(S.pa[b.y.id]?.2:0)+Math.min((b.y.popularity||0)/100,.2))-(a.sc+(S.pa[a.y.id]?.2:0)+Math.min((a.y.popularity||0)/100,.2))).slice(0,12).map(x=>x.y);
+    const pf=profil();
     lists.flat().forEach(y=>{
       const o=put(y); if(!o) return;
-      const sc=simY(q,y), v=sc+Math.min((y.popularity||0)/300,.15), k=o.type+o.id;
+      const sc=simY(q,y), v=sc+(sc==1?.12:0)+popB(y)+pf(o,y.genre_ids), k=o.type+o.id;
       const d=y.release_date||y.first_air_date||''; if(d>td) UPD[wk(o)]=d;
       if(!m.has(k)||m.get(k).v<v) m.set(k,{o,v,sc,up:d>td});
     });
+    /* Tes propres titres sont toujours trouvés, même si TMDB ne les renvoie pas */
+    [...allO(),...Object.values(S.mt)].forEach(o=>{if(!o||!o.title) return; const k=o.type+o.id, sc=m.has(k)?0:simS(q,o.title); if(sc>.55){if(!IT[k]) IT[k]=o; const d=o.type=='movie'&&(S.rel[o.id]||{}).d||''; if(d>td) UPD[wk(o)]=d; m.set(k,{o,v:sc+(sc==1?.12:0)+pf(o),sc,up:d>td})}});
     /* Une seule rangée pour tous les titres (abonnement, payant, à venir), le plus ressemblant d'abord : la pastille dit où le voir, la date quand il sort */
     const L0=[...m.values()].filter(x=>x.sc>.45).sort((a,b)=>b.v-a.v), nu={0:0,1:0}, L=fl(L0.filter(x=>++nu[+x.up]<=(x.up?20:40)).map(x=>x.o));
     const tit=L.length?`<h2>Films et séries <small>${plur(L.length,'résultat')}</small></h2><div class="row">${L.map(o=>m.get(o.type+o.id).up?cardUp(o):card(o)).join('')}</div>`:`<p class="msg">${L0.length?(FT=='movie'?'Aucun film proche':'Aucune série proche')+' : choisis « Tout » pour voir le reste.':'Aucun film ni série proche.'}</p>`;
