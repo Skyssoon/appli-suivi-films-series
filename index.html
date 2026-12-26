@@ -9,7 +9,7 @@
 <link rel="icon" type="image/png" href="icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<title>Appli Suivi Film / Séries v43</title>
+<title>Appli Suivi Film / Séries v44</title>
 <style>
 :root{--bg:#0e2230;--sf:#19384a;--tx:#eef4f1;--mu:#9fb7c4;--gold:#ffc857;--mint:#7fd6b0}
 *{box-sizing:border-box}
@@ -671,6 +671,11 @@ html[data-device=phone] .hbs .hb{grid-template-columns:7rem 1fr auto;gap:.5rem}
 .pcd .pw img{object-fit:cover}
 /* v38 : indicateur hors ligne */
 html[data-net="off"] .ver::after{content:" · hors ligne";color:#ffb86b}
+/* Téléphone : pastilles trop larges abrégées, elles passaient sous le signet */
+html[data-device=phone] .card .bd{gap:.5rem}
+html[data-device=phone] .card .bd em.idp,html[data-device=phone] .card .bd em.cin{font-size:0;padding:.15rem .35rem}
+html[data-device=phone] .card .bd em.idp::before{content:'Indispo.';font-size:.7rem}
+html[data-device=phone] .card .bd em.cin::before{content:'Cinéma';font-size:.7rem}
 /* Catalogue « À venir » : seul le filtre Genre reste */
 #fpan.up .sl:not(:first-child){display:none}
 /* v40 : serveur perso */
@@ -727,7 +732,7 @@ html[data-device=tablet][data-orient=port] .hr #sy{min-width:2.4rem;padding:0 .3
 </head>
 <body>
 <header>
-  <b><img class="hlg" src="icon-192.png" alt="">Appli Suivi Film / Séries <small class="ver">v43</small></b>
+  <b><img class="hlg" src="icon-192.png" alt="">Appli Suivi Film / Séries <small class="ver">v44</small></b>
   <button class="tab ht" data-t="home">Accueil</button>
   <button class="tab ht" data-t="list">Ma liste</button>
   <button class="tab ht" data-t="actors">Acteurs</button>
@@ -983,7 +988,6 @@ const cardX=o=>card(o).replace('class="card"','class="card" data-x="1"');
 /* Titres pas encore sortis : UPD = date de sortie (mémoire seulement), affichée à la place de l'année */
 const UPD={};
 const cardUp=o=>{const d=(o.type=='movie'&&(S.rel[o.id]||{}).d)||UPD[wk(o)]; return d?card(o).replace(/<span class="sn">[^<]*<\/span>/,`<span class="sn up">${esc(fmtD(d))}</span>`).replace('class="card"','class="card" data-keep="1"'):card(o)};
-const rowUp=L=>(L=fl(L)).length?`<h2>Pas encore sortis</h2><div class="row">${L.map(cardUp).join('')}</div>`:'';
 const rowS=(t,L)=>(L=fl(L)).length?`<h2>${t}</h2><div class="row">${L.map(cardX).join('')}</div>`:'';
 function tabs(t){document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('on',b.dataset.t==t)); const g=document.querySelector('#gbtn'); if(g) g.classList.toggle('on',t=='settings'||t=='import')}
 function focusFirst(){const b=V.querySelector('button,input'); if(b) b.focus()}
@@ -1454,7 +1458,7 @@ async function load(reset){
     if(B.grp=='genre') await genres().catch(()=>{});
     B.items.push(...O); got+=O.length; if(!first&&O[0]) first=O[0].type+O[0].id;
     const nx=R.some(({r})=>B.page<Math.min(r.total_pages,500));
-    if(nx&&got<12&&turn<4){B.page++; continue}
+    if(nx&&got<(B.sort=='up'?80:12)&&turn<4){B.page++; continue}
     if(!B.items.length) g.innerHTML=`<p class="msg">${nx?'Rien de nouveau dans les premiers résultats : tout est déjà vu ou masqué. « Voir plus » continue la recherche.':'Rien à afficher ici avec ces filtres.'}</p>`;
     else renderGrid(!reset?first:null);
     g.style.minHeight=''; $('#more').innerHTML=nx?'<button id="more-b">Voir plus</button>':'';
@@ -1509,11 +1513,11 @@ const bd0=(a,o)=>{
   let t=a.sub.map(x=>lg(x)).join('')+(a.free.length?'<em>Gratuit</em>':'');
   if(inc) return t;
   t+=ot.map(x=>lg(x,'o')).join('');
-  if(o&&o.type=='movie'&&CINE&&CINE.now.has(o.id)) t+='<em class="p">Au cinéma</em>';
+  if(o&&o.type=='movie'&&CINE&&CINE.now.has(o.id)) t+='<em class="p cin">Au cinéma</em>';
   else if(o&&o.type=='movie'&&CINE&&CINE.soon.has(o.id)) t+='<em class="p">Bientôt</em>';
   else if(ot.length) t+='<em class="p">Non coché</em>';
   else if(a.pay) t+='<em class="p">Payant</em>';
-  else if(!(o&&isWatched(o))) t+='<em class="p">Indisponible</em>';
+  else if(!(o&&isWatched(o))) t+=o&&(UPD[wk(o)]||(o.type=='movie'&&(S.rel[o.id]||{}).d)||'')>dnow()?'<em class="p">À venir</em>':'<em class="p idp">Indisponible</em>';
   return t;
 };
 const IO=new IntersectionObserver(es=>es.forEach(e=>{
@@ -1553,6 +1557,19 @@ function sim(q,t){
   if(t.includes(q)) b=Math.max(b,.9);
   return b;
 }
+/* Pour la loupe : accepte aussi les mots collés ou séparés autrement (« starwars », « spider man ») */
+const simS=(q,t)=>{const a=norm(q).replace(/ /g,''); return Math.max(sim(q,t),a.length>3&&norm(t).replace(/ /g,'').includes(a)?.88:0)};
+const simY=(q,y)=>Math.max(simS(q,y.title||y.name||''),simS(q,y.original_title||y.original_name||''));
+/* Mot collé (« starwars », « harrypotter ») : TMDB ne trouve rien, on essaie de le couper en deux */
+const splits=q=>{const w=q.trim(), n=w.length, out=[]; if(/\s/.test(w)||n<6||n>16) return out; for(let i=3;i<=n-3;i++) out.push(w.slice(0,i)+' '+w.slice(i)); return out};
+/* Titres à venir les plus attendus : comparés ici au texte tapé, même incomplet ou mal écrit (réponses gardées 12 h par le cache) */
+let UPP=null;
+function upPool(){if(!UPP||Date.now()-UPP.t>6e5) UPP={t:Date.now(),p:upPool0()}; return UPP.p}
+async function upPool0(){
+  const now=dnow(), J=[]; for(const [t,g,n] of [['movie',1,3],['movie',91,4],['tv',1,2]]) for(let p=1;p<=n;p++) J.push([t,g,p]);
+  const R=await Promise.all(J.map(([t,g,p])=>api('/discover/'+t,{page:p,sort_by:'popularity.desc',[(t=='tv'?'first_air_date':'primary_release_date')+'.gte']:dAdd(now,g)}).then(r=>(r.results||[]).map(x=>Object.assign({},x,{media_type:t}))).catch(()=>[])));
+  const L=R.flat(); if(!L.length) UPP=null; return L; /* hors ligne : on réessaiera */
+}
 function variants(q){
   const w=q.split(/\s+/), v=new Set([q]);
   if(q.length>4) v.add(q.slice(0,Math.ceil(q.length*.7)));
@@ -1562,41 +1579,35 @@ function variants(q){
 }
 function openS(){SL=document.activeElement; SR.style.top=document.querySelector('header').offsetHeight+'px'; SR.style.bottom=$('#bn').offsetHeight+'px'; clearTimeout(tm); sid++; $('#sq').value=''; $('#sres').innerHTML=''; SR.hidden=false; $('#sft').innerHTML=ftBar(); $('#sq').focus()}
 function closeS(){SR.hidden=true; if(SL&&document.contains(SL)) SL.focus()}
+let SQL='';
 async function runS(q){
-  const id=++sid, box=$('#sres'); q=q.trim();
+  const id=++sid, box=$('#sres'); q=q.trim(); if(q!=SQL){SQL=q; SR.scrollTop=0}
   if(q.length<2){box.innerHTML='<p class="msg">Tape au moins 2 lettres.</p>'; return}
   try{
-    await provs();
-    const sgP=api('/search/collection',{query:q}).then(r=>(r.results||[]).filter(x=>sim(q,x.name||'')>.55).slice(0,8)).catch(()=>[]);
+    cineSets().catch(()=>{}); await provs();
+    const sgP=api('/search/collection',{query:q}).then(r=>(r.results||[]).filter(x=>simS(q,x.name||'')>.55).slice(0,8)).catch(()=>[]);
     /* Films à venir : demandés à part (année en cours et deux suivantes), sinon ils se perdent derrière les anciens titres du même nom */
     const td=dnow(), y0=+td.slice(0,4), nxP=q.length<4?[]:[y0,y0+1,y0+2].map(y=>api('/search/movie',{query:q,primary_release_year:y}).then(r=>(r.results||[]).map(x=>Object.assign({},x,{media_type:'movie'}))).catch(()=>[]));
-    const lists=await Promise.all([...variants(q).map(v=>api('/search/multi',{query:v}).then(r=>r.results).catch(()=>[])),...nxP]);
+    const lists=await Promise.all([...variants(q).map((v,i)=>api('/search/multi',{query:v}).then(r=>r.results).catch(e=>{if(!i) throw e; return []})),...nxP,q.length<4?[]:api('/search/multi',{query:q,page:2}).then(r=>r.results||[]).catch(()=>[]),q.length<4?[]:upPool().then(L=>L.filter(y=>simY(q,y)>.55))]);
     if(id!=sid) return;
+    const sp=splits(q);
+    if(sp.length&&lists.slice(0,variants(q).length).flat().filter(y=>y&&(y.media_type=='movie'||y.media_type=='tv')&&simY(q,y)>=.85).length<2){lists.push(...await Promise.all(sp.map(v=>api('/search/multi',{query:v}).then(r=>r.results||[]).catch(()=>[])))); if(id!=sid) return}
     const m=new Map(), pm=new Map();
     lists.flat().forEach(y=>{if(y&&y.media_type=='person'){const sc=sim(q,y.name||''); if(sc>.55&&(!pm.has(y.id)||pm.get(y.id).sc<sc)) pm.set(y.id,{y,sc})}});
     const PL2=[...pm.values()].sort((a,b)=>(b.sc+Math.min((b.y.popularity||0)/100,.2))-(a.sc+Math.min((a.y.popularity||0)/100,.2))).slice(0,12).map(x=>x.y);
     lists.flat().forEach(y=>{
       const o=put(y); if(!o) return;
-      const sc=Math.max(sim(q,o.title),sim(q,y.original_title||y.original_name||'')), v=sc+Math.min((y.popularity||0)/300,.15), k=o.type+o.id;
+      const sc=simY(q,y), v=sc+Math.min((y.popularity||0)/300,.15), k=o.type+o.id;
       const d=y.release_date||y.first_air_date||''; if(d>td) UPD[wk(o)]=d;
       if(!m.has(k)||m.get(k).v<v) m.set(k,{o,v,sc,up:d>td});
     });
-    const L0=[...m.values()].filter(x=>x.sc>.45).sort((a,b)=>b.v-a.v), L=L0.filter(x=>!x.up).slice(0,24), U=rowUp(L0.filter(x=>x.up).slice(0,12).map(x=>x.o));
-    /* Les disponibilités demandent beaucoup de réponses : si elles tardent, on montre déjà les titres, puis on les range */
+    /* Une seule rangée pour tous les titres (abonnement, payant, à venir), le plus ressemblant d'abord : la pastille dit où le voir, la date quand il sort */
+    const L0=[...m.values()].filter(x=>x.sc>.45).sort((a,b)=>b.v-a.v), nu={0:0,1:0}, L=fl(L0.filter(x=>++nu[+x.up]<=(x.up?20:40)).map(x=>x.o));
+    const tit=L.length?`<h2>Films et séries <small>${plur(L.length,'résultat')}</small></h2><div class="row">${L.map(o=>m.get(o.type+o.id).up?cardUp(o):card(o)).join('')}</div>`:`<p class="msg">${L0.length?(FT=='movie'?'Aucun film proche':'Aucune série proche')+' : choisis « Tout » pour voir le reste.':'Aucun film ni série proche.'}</p>`;
     const acr=PL2.length?`<h2>Acteurs et réalisateurs</h2><div class="row">${PL2.map(p=>pCard(p.id,p.name,p.profile_path,(DEPT[p.known_for_department]||'')+(S.pa[p.id]?' · ♥':''))).join('')}</div>`:'';
-    const tw=setTimeout(()=>{if(id==sid) box.innerHTML=row('Résultats <small>vérification de tes abonnements…</small>',L.map(x=>x.o))+U+acr},250);
-    await pool(L,async x=>{try{x.a=await avail(x.o)}catch(e){x.a=null}});
-    if(id!=sid) return clearTimeout(tw);
-    const has=a=>a&&(a.sub.length||a.free.length);
-    const oth=a=>(a.other||[]).length;
-    await cineSets().catch(()=>{});
-    const onSv=x=>S.sv[wk(x.o)]=='s', srv=L.filter(onSv).map(x=>x.o);
-    const inc=L.filter(x=>!onSv(x)&&has(x.a)).map(x=>x.o), rest=L.filter(x=>!onSv(x)&&!has(x.a)).map(x=>x.o), sg=await sgP;
-    clearTimeout(tw); if(id!=sid) return;
-    const fa=document.activeElement, fs=fa&&fa!=box&&box.contains(fa)?(fa.dataset.k?`#sres [data-k="${fa.dataset.k}"]`:fa.dataset.pp?`#sres [data-pp="${fa.dataset.pp}"]`:''):'';
-    const sgr=sg.length?`<h2>Sagas</h2><div class="row">${sg.map(x=>sagaCard(x.id,{n:x.name,p:x.poster_path})).join('')}</div>`:'';
-    box.innerHTML=row('💾 Sur ton serveur perso',srv)+(inc.length?row('Inclus dans tes abonnements ou gratuit',inc):(srv.length?'':'<p class="msg">Rien d\u2019inclus ou de gratuit pour cette recherche.</p>'))+acr+sgr+U+row('Autres résultats : payant, au cinéma, autres plateformes\u2026',rest)+(L0.length||PL2.length?'':'<p class="msg">Aucun résultat proche.</p>');
-    if(fs) refocus(fs);
+    box.innerHTML=tit+acr;
+    const sg=await sgP; if(id!=sid) return;
+    if(sg.length) box.insertAdjacentHTML('beforeend',`<h2>Sagas</h2><div class="row">${sg.map(x=>sagaCard(x.id,{n:x.name,p:x.poster_path})).join('')}</div>`);
   }catch(e){if(id==sid) box.innerHTML=`<p class="msg">${esc(e.message)}</p>`}
 }
 $('#sbtn').onclick=()=>SR.hidden?openS():closeS();
