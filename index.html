@@ -9,7 +9,7 @@
 <link rel="icon" type="image/png" href="icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<title>Appli Suivi Film / Séries v42</title>
+<title>Appli Suivi Film / Séries v43</title>
 <style>
 :root{--bg:#0e2230;--sf:#19384a;--tx:#eef4f1;--mu:#9fb7c4;--gold:#ffc857;--mint:#7fd6b0}
 *{box-sizing:border-box}
@@ -671,18 +671,63 @@ html[data-device=phone] .hbs .hb{grid-template-columns:7rem 1fr auto;gap:.5rem}
 .pcd .pw img{object-fit:cover}
 /* v38 : indicateur hors ligne */
 html[data-net="off"] .ver::after{content:" · hors ligne";color:#ffb86b}
+/* Catalogue « À venir » : seul le filtre Genre reste */
+#fpan.up .sl:not(:first-child){display:none}
 /* v40 : serveur perso */
 .bd em.sv{background:#8fb4ff;color:#0a1830}
 .bd em.sw{background:var(--sf);color:var(--tx,#fff);outline:2px dashed #8fb4ff}
 #svl{margin:.3rem 0;color:#8fb4ff;font-weight:600}
 #svl:empty{display:none}
+/* Télés 2022 et navigateurs plus anciens (Chromium 87) : aspect-ratio inconnu, la hauteur des affiches est réservée autrement */
+@supports not (aspect-ratio:1){
+  .card:not(.scx):not(.unc) .pw{height:0;padding-top:150%}
+  .card:not(.scx):not(.unc) .pw>img,.card:not(.scx):not(.unc) .pw>i{position:absolute;top:0;left:0;height:100%}
+  .card.upc .pw{padding-top:56.25%!important}
+}
 /* v41 : inventaire serveur */
 .svir{display:flex;flex-wrap:wrap;align-items:center;gap:.5em;margin:.35em 0}.svir>span{flex:1 1 14em}
+/* v43 : finitions d'affichage */
+/* Pastille de la saison choisie : même hauteur que les autres */
+.scx.sel{gap:0;align-items:flex-start}
+/* Fenêtres « épisodes précédents », note et remise à zéro : de vrais boutons, le choix principal en avant */
+.pbx:not(.px) .acts button{background:rgba(255,255,255,.1)}
+.pbx:not(.px) .acts button[data-ay],.pbx:not(.px) .acts button[data-rok]{background:var(--mint);color:#08202a;border-color:var(--mint)}
+/* Fiche : « Vu le… » décollé des boutons */
+#modal #rwl{margin:.7rem 0 0}
+#modal #rwl:empty{display:none}
+/* Mention TMDB alignée sur la page, et plus cachée par la barre du bas sur téléphone */
+html[data-device=tv] footer{padding:0 3.5rem 2rem!important}
+html[data-device=tablet] footer{padding:0 1.5rem 2rem!important}
+html[data-device=phone] main{padding-bottom:2rem}
+html[data-device=phone] footer{padding:0 .8rem calc(5rem + env(safe-area-inset-bottom,0px))!important}
+html[data-selm="1"][data-device=phone] footer{padding-bottom:13rem!important}
+/* Téléphone : bouton du service et « Tout marquer comme lu » alignés à gauche */
+html[data-device=phone] #pl{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:.35rem}
+html[data-device=phone] #pl:empty{display:none}
+html[data-device=phone] #pl .pl{margin-left:0}
+html[data-device=phone] h2 .nwok{display:flex;margin:.45rem 0 0}
+/* Téléphone : la pastille « À télécharger » ne passe plus sous le signet ; filtres du Catalogue sur deux colonnes */
+html[data-device=phone] .card .bd em.sw{font-size:0;padding:.15rem .35rem}
+html[data-device=phone] .card .bd em.sw::before{content:'\2B07';font-size:.8rem}
+html[data-device=phone] .card .bd em.sv{font-size:.68rem;padding:.1rem .3rem}
+html[data-device=phone] #fpan{gap:.6rem}
+html[data-device=phone] #fpan .sl{flex:1 1 calc(50% - .3rem)}
+html[data-device=phone] #fpan .sl:last-child:nth-child(odd){flex-basis:100%}
+/* Tablette tenue droite : les six onglets tiennent sur une ligne */
+html[data-device=tablet][data-orient=port] header{gap:.2rem;padding-left:1rem;padding-right:1rem}
+html[data-device=tablet][data-orient=port] header b{font-size:0;margin-right:.2rem}
+html[data-device=tablet][data-orient=port] header .hlg{width:2rem;height:2rem;margin:0 .3rem 0 0}
+html[data-device=tablet][data-orient=port] header .ver{display:none}
+html[data-device=tablet][data-orient=port] header .tab.ht{padding:.45rem .55rem;font-size:.95rem}
+html[data-device=tablet][data-orient=port] .hr{padding-left:.4rem;gap:.35rem}
+html[data-device=tablet][data-orient=port] .hr #sn{max-width:5rem;padding:0 .5rem}
+html[data-device=tablet][data-orient=port] .hr #sy{min-width:2.4rem;padding:0 .3rem}
+@media (max-width:800px){html[data-device=tablet][data-orient=port] .hr #sn{display:none}}
 </style>
 </head>
 <body>
 <header>
-  <b><img class="hlg" src="icon-192.png" alt="">Appli Suivi Film / Séries <small class="ver">v42</small></b>
+  <b><img class="hlg" src="icon-192.png" alt="">Appli Suivi Film / Séries <small class="ver">v43</small></b>
   <button class="tab ht" data-t="home">Accueil</button>
   <button class="tab ht" data-t="list">Ma liste</button>
   <button class="tab ht" data-t="actors">Acteurs</button>
@@ -741,7 +786,7 @@ function detect(){
 }
 detect(); addEventListener('resize',detect); addEventListener('orientationchange',detect);
 let _sv=0; const lazySave=()=>{clearTimeout(_sv); _sv=setTimeout(persist,1500)};
-const persist=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+let PFAIL=0; const persist=()=>{try{localStorage.setItem(KEY,JSON.stringify(S)); PFAIL=0}catch(e){if(!PFAIL){PFAIL=1; setTimeout(()=>toast('Enregistrement impossible sur cet appareil (mémoire du navigateur pleine ou bloquée) : exporte ta liste depuis Importer, Sauvegarde'),0)}}};
 const save=()=>{persist(); schedSync()};
 const IT={}, AV={}; let PROV=null, CUR=null, LAST=null;
 /* Liste simple : chaque service regroupe toutes ses variantes (par ex. « avec publicité »). */
@@ -772,7 +817,7 @@ async function apiNet(p,q={},n=0){
    Une réponse déjà enregistrée s'affiche tout de suite ; si elle est ancienne, elle est mise à jour en arrière-plan et l'écran est rafraîchi si elle a changé.
    Fraîcheur : 12 h (séries en cours, saison en cours, disponibilités, catalogue), 3 jours (films, fiches), 30 jours (séries terminées, saisons anciennes, genres, sagas).
    Recherches tapées et /find : jamais en cache. Taille limitée (TCMAX réponses, TCB caractères) : les réponses consultées le moins récemment sont supprimées. */
-const TCMAX=1500, TCB=30e6, TCX={ok:null,force:[],bgq:[],bgn:0,bgk:new Set(),off:new Map(),chg:new Set(),tm:0};
+const TCMAX=1500, TCB=30e6, TCX={ok:null,force:[],bgq:[],bgn:0,bgk:new Set(),off:new Map(),chg:new Set(),ti:new Set(),tm:0};
 function tcOpen(){
   if(TCX.ok) return TCX.ok;
   return TCX.ok=new Promise(res=>{
@@ -820,14 +865,18 @@ function tcPump(){while(TCX.bgn<3&&TCX.bgq.length){const f=TCX.bgq.shift(); TCX.
 /* Données changées : on oublie ce qui en dépend en mémoire et on rafraîchit l'écran (regroupé) */
 function tcChanged(p){
   const m=p.match(/^\/(tv|movie)\/(\d+)(?:\/season\/(\d+)|\/(watch)\/providers)?$/);
-  if(m){const ty=m[1], id=m[2]; if(m[3]!=null) delete SD[id+'-'+m[3]]; else if(m[4]) delete AV[ty+id]; else delete XT[ty+id]; if(ty=='tv'&&!m[4]) delete TI[id]; TCX.chg.add(ty+id)}
+  if(m){const ty=m[1], id=m[2]; if(m[3]!=null) delete SD[id+'-'+m[3]]; else if(m[4]) delete AV[ty+id]; else delete XT[ty+id]; if(ty=='tv'&&!m[4]) TCX.ti.add(id); TCX.chg.add(ty+id)}
   else TCX.chg.add('*');
   clearTimeout(TCX.tm); TCX.tm=setTimeout(tcApply,1200);
 }
 function tcApply(){
   const a=document.activeElement;
   if(!POP.hidden||SELON||(a&&/^(INPUT|SELECT|TEXTAREA)$/.test(a.tagName))){clearTimeout(TCX.tm); TCX.tm=setTimeout(tcApply,2500); return}
-  const ch=TCX.chg; TCX.chg=new Set();
+  const ch=TCX.chg, L=[...TCX.ti]; TCX.chg=new Set(); TCX.ti=new Set();
+  /* On relit d'abord les séries changées, puis on rafraîchit une seule fois : rien ne disparaît entre-temps */
+  pool(L,async id=>{const old=TI[id]; delete TI[id]; try{await tvInfo({id:+id})}catch(e){if(old) TI[id]=old}},6).then(()=>tcShow(ch));
+}
+function tcShow(ch){
   if(!M.hidden&&CUR&&ch.has(CUR)) tcFiche();
   if(['home','list','history','agenda','actors'].indexOf(CURT)>=0||(CURT=='browse'&&$('#grid'))) liveRefresh();
 }
@@ -894,9 +943,10 @@ async function provs(){
   return PROV;
 }
 /* Disponibilité en France : on ne garde que « abonnement » (tes services) et « gratuit ». Achat et location sont ignorés. */
-async function avail(o){
+const AVP={}; /* une seule demande en cours par titre */
+function avail(o){const k=o.type+o.id; return AV[k]?Promise.resolve(AV[k]):(AVP[k]=AVP[k]||avail0(o).finally(()=>{delete AVP[k]}))}
+async function avail0(o){
   const k=o.type+o.id;
-  if(AV[k]) return AV[k];
   const r=((await api(`/${o.type}/${o.id}/watch/providers`)).results||{}).FR||{};
   const ids=subIds(), m={}, ot={}, nm=a=>(a||[]).map(p=>p.provider_name);
   (r.flatrate||[]).forEach(p=>{
@@ -919,8 +969,10 @@ async function recs(){
   }
   const ok=[];
   await Promise.all(out.slice(0,24).map(async o=>{try{const a=await avail(o); if(a.sub.length||a.free.length) ok.push(o)}catch(e){}}));
-  return ok.slice(0,16);
+  const z=ok.slice(0,16); z.src=seeds; return z;
 }
+/* D'où viennent les suggestions, en clair */
+const recSrc=r=>r&&r.src&&r.src.length?` <small>d’après ${r.src.slice(0,3).map(o=>esc(o.title)).join(', ')} · inclus ou gratuits</small>`:'';
 
 /* ---------- Affichage ---------- */
 const card=o=>`<button class="card" data-k="${esc(o.type+o.id)}"><div class="pw">${pst(o)?`<img loading="lazy" src="${IMG}${esc(pst(o))}" alt="">`:'<i></i>'}<div class="bd"></div><div class="pb"><em></em></div><div class="rb"></div><div class="fw" title="Ajouter à ma liste">${FWSVG}</div></div><span class="tt">${esc(o.title)}</span><span class="sn">${o.type=='tv'?'':esc(o.year||'')}</span></button>`;
@@ -928,6 +980,10 @@ const fl=L=>FT=='all'?L:L.filter(o=>o.type==FT);
 const ftBar=()=>`<div class="pv ftbar">${[['all','Tout'],['movie','Films'],['tv','Séries']].map(([v,t])=>`<button class="pill ${FT==v?'on':''}" data-ft="${v}">${t}</button>`).join('')}</div>`;
 const row=(t,L)=>(L=fl(L)).length?`<h2>${t}</h2><div class="row">${L.map(card).join('')}</div>`:'';
 const cardX=o=>card(o).replace('class="card"','class="card" data-x="1"');
+/* Titres pas encore sortis : UPD = date de sortie (mémoire seulement), affichée à la place de l'année */
+const UPD={};
+const cardUp=o=>{const d=(o.type=='movie'&&(S.rel[o.id]||{}).d)||UPD[wk(o)]; return d?card(o).replace(/<span class="sn">[^<]*<\/span>/,`<span class="sn up">${esc(fmtD(d))}</span>`).replace('class="card"','class="card" data-keep="1"'):card(o)};
+const rowUp=L=>(L=fl(L)).length?`<h2>Pas encore sortis</h2><div class="row">${L.map(cardUp).join('')}</div>`:'';
 const rowS=(t,L)=>(L=fl(L)).length?`<h2>${t}</h2><div class="row">${L.map(cardX).join('')}</div>`:'';
 function tabs(t){document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('on',b.dataset.t==t)); const g=document.querySelector('#gbtn'); if(g) g.classList.toggle('on',t=='settings'||t=='import')}
 function focusFirst(){const b=V.querySelector('button,input'); if(b) b.focus()}
@@ -949,8 +1005,8 @@ async function go(t){
   return home();
 }
 function home(){
-  const H=hcfg(); V.innerHTML=(H.hero?'<section id="hero" hidden></section>':'')+ftBar()+'<div id="hl">'+homeLists()+'</div>'+(H.time?'<div id="tm"></div>':'')+'<p class="hcz"><button class="sbt" data-hcz="1">Personnaliser l’accueil</button></p>';
-  focusFirst(); renderTime(); fillTime(); loadUp(); renderHero(); homeX();
+  const H=hcfg(), h0=homeLists(); V.innerHTML=(H.hero?'<section id="hero" hidden></section>':'')+ftBar()+'<div id="hl">'+h0+'</div>'+(H.time?'<div id="tm"></div>':'')+'<p class="hcz"><button class="sbt" data-hcz="1">Personnaliser l’accueil</button></p>';
+  $('#hl')._h=h0; focusFirst(); renderTime(); fillTime(); loadUp(); renderHero(); homeX();
 }
 let LS={seen:'desc',add:''};
 function sortL(L){
@@ -971,7 +1027,7 @@ function list(){
   const y0=scrollY, all=new Map(); Object.values(S.l).flat().forEach(o=>all.set(wk(o),o));
   const items=[...all.values()], stopped=items.filter(o=>o.type=='tv'&&hasEp(o)&&S.stop[wk(o)]&&!S.hd[wk(o)]);
   const L=fl([...sortL(items.filter(isFollowed)),...sortL(stopped)]);
-  V.innerHTML=`<h1>Ma liste <small>${plur(L.length,'contenu')}</small></h1>`+lseg()+selectsHtml(true)+(L.length?`<div class="row wrap">${L.map(card).join('')}</div>`:'<p class="msg">Rien ici pour l\u2019instant. Ajoute des titres avec « À regarder » depuis le Catalogue ou la recherche.</p>');
+  setV(`<h1>Ma liste <small>${plur(L.length,'contenu')}</small></h1>`+lseg()+selectsHtml(true)+(L.length?`<div class="row wrap">${L.map(card).join('')}</div>`:'<p class="msg">Rien ici pour l\u2019instant. Ajoute des titres avec « À regarder » depuis le Catalogue ou la recherche.</p>'));
   wireSel(list); scrollTo(0,y0);
 }
 function history(){
@@ -979,16 +1035,15 @@ function history(){
   const y0=scrollY, all=new Map(); Object.values(S.l).flat().forEach(o=>all.set(wk(o),o));
   const seen=[...all.values()].filter(o=>o.type=='movie'?S.l.seen.some(x=>x.type=='movie'&&x.id==o.id):hasEp(o));
   /* v37 : filtre d'état des séries (menu déroulant) */
-  const need=HSF?seen.filter(o=>o.type=='tv'&&!TI[o.id]):[];
-  if(need.length&&!HSFL){HSFL=1; Promise.all(need.map(o=>tvInfo(o).catch(()=>{}))).then(()=>{HSFL=0; if(CURT=='history'&&HV=='titles') history()})}
-  if(FT=='movie') HSF='';
-  const hsOk=o=>{if(!HSF) return true; if(o.type!='tv') return FT=='all'&&HSF=='v'; const p=prog(o); return !!p&&(HSF=='y'?p.p<1:p.c==HSF&&p.p>=1)};
+  const hf=FT=='movie'?'':HSF, noTi=hf?seen.filter(o=>o.type=='tv'&&!TI[o.id]):[], need=noTi.filter(o=>!HSKO.has(o.id)); /* HSKO : séries impossibles à charger, pas redemandées en boucle */
+  if(need.length&&!HSFL){HSFL=1; pool(need,o=>tvInfo(o).catch(()=>{HSKO.add(o.id)})).then(()=>{HSFL=0; if(CURT=='history'&&HV=='titles') keepFoc(history)})}
+  const hsOk=o=>{if(!hf) return true; if(o.type!='tv') return FT=='all'&&hf=='v'; const p=prog(o); return !!p&&(hf=='y'?p.p<1:p.c==hf&&p.p>=1)};
   const L=fl(byLast(seen)).filter(hsOk), nf=L.filter(o=>o.type=='movie').length, ns=L.length-nf;
   const hsel=FT=='movie'?'':`<label class="sl">Afficher <select id="hsf">${[['','Tout'],['v',FT=='all'?'Terminés (séries finies et films vus)':'Séries terminées (tout vu, série finie)'],['y','Séries en cours (épisodes à voir)'],['g','Séries à jour (suite à venir)']].map(([v,t])=>`<option value="${v}"${HSF==v?' selected':''}>${t}</option>`).join('')}</select></label>`;
-  V.innerHTML=`<h1>Historique <small>${plur(nf,'film')} \u00b7 ${plur(ns,'série')}<span class="xl"> : tout ce qui compte dans ton temps de visionnage</span></small></h1>`+hseg()+selectsHtml(false).replace('<div class="tb">','<div class="tb">'+hsel)+(need.length&&HSFL?'<p class="msg">Chargement de l’état des séries…</p>':'')+(L.length?`<div class="row wrap">${L.map(card).join('')}</div>`:'<p class="msg">Rien ici pour l\u2019instant. Les films vus et les séries avec au moins un épisode coché apparaissent ici.</p>');
-  wireSel(history); const hs=$('#hsf'); if(hs) hs.onchange=e=>{HSF=e.target.value; history(); refocus('#hsf')}; scrollTo(0,y0);
+  setV(`<h1>Historique <small>${plur(nf,'film')} \u00b7 ${plur(ns,'série')}<span class="xl"> : tout ce qui compte dans ton temps de visionnage</span></small></h1>`+hseg()+selectsHtml(false).replace('<div class="tb">','<div class="tb">'+hsel)+(need.length&&HSFL?'<p class="msg">Chargement de l’état des séries…</p>':noTi.length?`<p class="msg">${plur(noTi.length,'série')} non vérifiée${noTi.length>1?'s':''} (pas de réseau ou absente de TMDB) : choisis à nouveau le filtre pour réessayer.</p>`:'')+(L.length?`<div class="row wrap">${L.map(card).join('')}</div>`:'<p class="msg">Rien ici pour l\u2019instant. Les films vus et les séries avec au moins un épisode coché apparaissent ici.</p>'));
+  wireSel(history); const hs=$('#hsf'); if(hs) hs.onchange=e=>{HSF=e.target.value; HSKO.clear(); history(); refocus('#hsf')}; scrollTo(0,y0);
 }
-let HSF='', HSFL=0;
+let HSF='', HSFL=0; const HSKO=new Set();
 async function settings(){
   V.innerHTML=`<h1>Mes abonnements</h1>
   <p class="msg">Clé API TMDB <span class="xl">(compte gratuit sur themoviedb.org, Paramètres, API)</span></p>
@@ -1045,7 +1100,7 @@ function mark(){
   const rl=$('#rwl'); if(rl&&o&&o.type=='movie'){const L=views('m'+o.id); rl.textContent=!L.length?'':L.length>1?`Vu ${L.length} fois : ${L.map(v=>fmtD2(v.d)).join(', ')}`:(L[0].d=='?'?'Vu (date inconnue)':'Vu le '+fmtD2(L[0].d))}
   if(bx){bx.style.setProperty('--pc',p?BC[p.c]:BC.y); bx.style.setProperty('--pt',p&&(p.c=='v'||p.c=='r')?'#fff':(p&&p.c=='g'?'#06210f':'#2a2000'))}
 }
-function act(a){
+function act(a,ok){
   if(a=='x') return close();
   if(a=='rf') return tcRefresh();
   if(actX(a)) return;
@@ -1053,6 +1108,7 @@ function act(a){
   if(a=='rw'||a=='rwm'){const o=IT[CUR]; if(!o) return; const k='m'+o.id; if(a=='rw') rwAdd(k,k); else{S.rw[k].pop(); if(!S.rw[k].length) delete S.rw[k]} save(); mark(); liveRefresh(); return}
   if(a=='stop'){const o=IT[CUR]; if(o){const k=wk(o); if(S.stop[k]){delete S.stop[k]; delete S.uf[k]} else S.stop[k]=Date.now(); save(); renderTi(o); mark(); liveRefresh()} return}
   const L=S.l[a], i=L.findIndex(x=>x.type+x.id==CUR);
+  if(a=='seen'&&i>=0&&!ok&&IT[CUR].type=='movie'&&dLoss(['m'+IT[CUR].id])) return confirmPop('Ce film n’est plus vu ?','Sa date de visionnage et ses revisionnages seront effacés. Pour changer une date, utilise plutôt « Visionnages ».','Marquer comme non vu',()=>{act('seen',1); refocus('#modal [data-a="seen"]')});
   if(i<0){L.push(IT[CUR]); if(a=='seen'){rm('todo');rm('doing')} if(a=='doing') rm('todo')} else L.splice(i,1);
   const o=IT[CUR];
   if(a=='todo'&&i<0){S.ad[wk(o)]=Date.now(); delete S.stop[wk(o)]; delete S.uf[wk(o)]; delete S.hd[wk(o)]}
@@ -1060,7 +1116,7 @@ function act(a){
   if(o.type=='tv'&&a=='seen'&&TI[o.id]){S.ep[o.id]=i<0?allEps(o):{}; if(i>=0) rwDel('t'+o.id); renderTi(o)}
   save(); mark(); liveRefresh();
 }
-function close(){MST=[]; MTK++; M.hidden=true; CUR=null; PEND=null; hidePop(); if(LAST&&document.contains(LAST)) return LAST.focus(); const k=LAST&&LAST.dataset&&LAST.dataset.k, c=k&&document.querySelector(`#view .card[data-k="${k}"]`); if(c) c.focus()}
+function close(){MST=[]; MTK++; M.hidden=true; CUR=null; PEND=null; hidePop(); if(LRT){clearTimeout(LRT); LRT=setTimeout(()=>liveRefresh(1),60)} if(LAST&&document.contains(LAST)) return LAST.focus(); const k=LAST&&LAST.dataset&&LAST.dataset.k, c=k&&document.querySelector(`#view .card[data-k="${k}"]`); if(c) c.focus()}
 
 /* ---------- Tendances, catalogue par service, pastilles ---------- */
 const TI={}, ST={'Ended':['Terminée','fin'],'Canceled':['Annulée (terminée)','fin'],'Returning Series':['En cours','cur'],'In Production':['En production','cur'],'Planned':['Prévue','cur'],'Pilot':['Pilote','cur']};
@@ -1126,7 +1182,7 @@ function paint(c,o){
 /* v33 : prochain épisode diffusé non coché (lecture seule) et images larges TMDB */
 const BIMG='https://image.tmdb.org/t/p/w1280', WIMG='https://image.tmdb.org/t/p/w780';
 const nxt=o=>{const i=TI[o.id]; if(!i) return null; const e=S.ep[o.id]||{}; for(const x of [...i.ss].sort((a,b)=>a.n-b.n)) for(let k=1;k<=x.a;k++) if(!(e[x.n]||[]).includes(k)) return {s:x.n,e:k}; return null};
-const refreshBars=()=>document.querySelectorAll('.card').forEach(c=>{const o=IT[c.dataset.k]; if(o) paint(c,o)});
+const refreshBars=q=>document.querySelectorAll(q||'.card').forEach(c=>{const o=IT[c.dataset.k]; if(o) paint(c,o)});
 const allEps=o=>Object.fromEntries(TI[o.id].ss.map(x=>[x.n,Array.from({length:x.a},(_,k)=>k+1)]));
 const fmtN=v=>String(v).replace('.',',');
 function after(o,t,keepPop){
@@ -1172,6 +1228,13 @@ function toggleEp(o,sn,en){
   const e=S.ep[o.id]=S.ep[o.id]||{}, a=e[sn]=e[sn]||[], k=a.indexOf(en);
   if(k<0){a.push(en); S.vd[epK(o.id,sn,en)]=dnow(); const m=missing(o,sn,en); PEND=m.length?{o,m,sn,en}:null} else {a.splice(k,1); PEND=null; rwDel(`t${o.id}:${sn}:${en}`); delete S.vd[epK(o.id,sn,en)]}
   after(o,k<0);
+}
+/* Décocher une saison ou un film efface ses dates : on demande d'abord, sauf s'il n'y a rien à perdre (coché aujourd'hui, jamais revu) */
+const dLoss=ks=>ks.filter(k=>{const v=views(k); return v.length>1||(v.length&&v[0].d!='?'&&v[0].d!=dnow())}).length;
+function askSeason(o,sn){
+  const x=TI[o.id].ss.find(y=>y.n==sn), e=((S.ep[o.id]||{})[sn]||[]).filter(n=>n<=x.a), n=e.length>=x.a?dLoss(e.map(n=>epK(o.id,sn,n))):0;
+  if(!n) return toggleSeason(o,sn);
+  confirmPop(`Décocher toute la saison ${sn} ?`,`Les dates et les revisionnages de ${plur(n,'épisode')} seront effacés.`,'Tout décocher',()=>{toggleSeason(o,sn); refocus(`#modal [data-sn="${sn}"]`)});
 }
 function toggleSeason(o,sn){
   const x=TI[o.id].ss.find(y=>y.n==sn), e=S.ep[o.id]=S.ep[o.id]||{};
@@ -1275,7 +1338,7 @@ async function fillTime(){
   await pool(j2,async f=>{await f(); if(++n%10==0) renderTime()},6);
   persist(); renderTime();
 }
-let B={svc:'all',type:'movie',sort:'popularity.desc',page:1,hide:'1',grp:'none',range:'all',d1:'',d2:'',view:'disc',g:'',per:'',nm:'',du:'',st:'',items:[]};
+let B={svc:'all',type:'movie',sort:'popularity.desc',page:1,hide:'1',grp:'none',range:'all',d1:'',d2:'',view:'disc',upw:'all',g:'',per:'',nm:'',du:'',st:'',items:[]};
 async function pool(L,f,n=8){let i=0; await Promise.all(Array.from({length:n},async()=>{while(i<L.length) await f(L[i++])}))}
 const MOIS=['Janvier','Février','Mars','Avril','Mai','Juin','Juillet','Août','Septembre','Octobre','Novembre','Décembre'];
 let GN={};
@@ -1298,14 +1361,14 @@ function grp(o){
 function updateBrowsePills(){V.querySelectorAll('[data-bk]').forEach(b=>{const on=String(B[b.dataset.bk])===b.dataset.bv; b.classList.toggle(b.classList.contains('sb')?'on2':'on',on)})}
 async function applyFT(){
   document.querySelectorAll('.ftbar').forEach(z=>{z.outerHTML=ftBar()});
-  if(CURT=='home'){const z=$('#hl'); if(z) keepPos(()=>{z.innerHTML=homeLists()}); renderHero()}
+  if(CURT=='home'){setHL(); renderHero()}
   else if(CURT=='list') list(); else if(CURT=='history') history();
   else if(CURT=='browse'&&$('#grid')) load(true);
   else if(CURT=='agenda') renderAg();
 }
 function renderGrid(newKey){
   const g=$('#grid'); if(!g) return;
-  const f=B.hide=='2'?card:cardX;
+  const f=B.hide=='2'?card:B.sort=='up'?cardUp:cardX;
   let html;
   if(B.grp=='none') html=`<div class="row wrap">${B.items.map(f).join('')}</div>`;
   else{
@@ -1323,14 +1386,18 @@ function browseUI(){
   const opt=(arr,key,cur)=>arr.map(([v,t])=>`<button class="pill ${cur==v?'on':''}" data-bk="${key}" data-bv="${v}">${t}</button>`).join('');
   V.innerHTML=`<h1>Catalogue <small class="xl">pour découvrir de nouveaux contenus</small></h1>${bseg()}
   <div id="rc"></div>
-  <div class="tb"><div class="pv svr"><button class="pill ${B.svc=='all'?'on':''}" data-bk="svc" data-bv="all">Tous mes services</button>${S.svc.map(k=>svcBtn(k,`data-bk="svc" data-bv="${k}"`,'cat'+(B.svc==k?' on2':''))).join('')}<button class="pill ${B.svc=='free'?'on':''}" data-bk="svc" data-bv="free">Gratuit</button></div>
+  <div class="tb"><div class="pv svr"${B.sort=='up'?' hidden':''}><button class="pill ${B.svc=='all'?'on':''}" data-bk="svc" data-bv="all">Tous mes services</button>${S.svc.map(k=>svcBtn(k,`data-bk="svc" data-bv="${k}"`,'cat'+(B.svc==k?' on2':''))).join('')}<button class="pill ${B.svc=='free'?'on':''}" data-bk="svc" data-bv="free">Gratuit</button></div>
   ${ftBar()}
-  <div class="pv seg">${opt([['popularity.desc','Populaires'],['vote_average.desc','Mieux notés'],['date','Récents']],'sort',B.sort)}</div>
+  <div class="pv seg">${opt([['popularity.desc','Populaires'],['vote_average.desc','Mieux notés'],['date','Récents'],['up','À venir']],'sort',B.sort)}</div>
+  <div class="pv seg" id="upr"${B.sort=='up'?'':' hidden'}>${opt([['all','Toutes les dates'],['3m','D’ici 3 mois'],['far','Plus tard']],'upw',B.upw)}</div>
   <div class="pv seg">${opt([['1','Non vus'],['0','Tous'],['2','Vus']],'hide',B.hide)}</div>${fltBtn()}${selBtn()}</div>${fltPanel()}
+  <p id="uph" class="msg"${B.sort=='up'?'':' hidden'}>Films et nouvelles séries pas encore sortis, tous services confondus. Ajoute-les avec le signet de l’affiche, ou « À regarder » dans la fiche : la date apparaîtra dans « Prochaines sorties ».</p>
   <div id="grid"></div><p id="more"></p>`;
-  recs().then(r=>{const e=$('#rc'); if(e) keepPos(()=>{e.innerHTML=r.length?rowS('Pour toi : selon ce que tu regardes et notes',r):'<p class="msg">Marque ou note quelques titres pour recevoir des suggestions personnalisées.</p>'})}).catch(()=>{});
+  recs().then(r=>{const e=$('#rc'); if(e) keepPos(()=>{e.innerHTML=r.length?rowS('Pour toi'+recSrc(r),r):'<p class="msg">Marque ou note quelques titres pour recevoir des suggestions personnalisées.</p>'})}).catch(()=>{});
   wireFlt(); load(true);
 }
+/* « À venir » : les services et les filtres autres que le genre n'ont pas de sens pour un titre pas encore sorti */
+function upUI(){const u=B.sort=='up', h=(s,v)=>{const e=V.querySelector(s); if(e) e.hidden=v}; h('.svr',u); h('#upr',!u); h('#uph',!u); const p=$('#fpan'); if(p) p.classList.toggle('up',u); const b=V.querySelector('[data-flt]'); if(b) b.outerHTML=fltBtn()}
 let LDID=0;
 async function loadSeen(reset){
   const g=$('#grid'), per=40, id=reset?++LDID:LDID;
@@ -1360,16 +1427,24 @@ async function load(reset){
   const ids=B.svc=='free'?null:(B.svc=='all'?subIds():PROV.filter(p=>SVC[B.svc].re.test(p.n)).map(p=>p.id));
   const one=async t=>{
     const dk=t=='tv'?'first_air_date':'primary_release_date', q={watch_region:'FR',page:B.page};
+    if(B.sort=='up'){
+      const u={page:B.page,sort_by:'popularity.desc',[dk+'.gte']:dAdd(now,B.upw=='far'?91:1)}; if(B.upw=='3m') u[dk+'.lte']=dAdd(now,90);
+      if(!fltQ(u,t,dk)) return {t,r:{results:[],total_pages:0}};
+      const r=await api('/discover/'+t,u); r.results.forEach(y=>{UPD[wk({type:t,id:y.id})]=y[t=='tv'?'first_air_date':'release_date']||u[dk+'.gte']}); return {t,r};
+    }
     if(!ids) q.with_watch_monetization_types='free|ads'; else{q.with_watch_monetization_types='flatrate'; q.with_watch_providers=ids.join('|')}
     if(B.sort=='date'){q.sort_by=dk+'.desc'; q[dk+'.lte']=now}
     else{q.sort_by=B.sort; if(B.sort=='vote_average.desc') q['vote_count.gte']=t=='tv'?200:500}
     if(!fltQ(q,t,dk)) return {t,r:{results:[],total_pages:0}};
     return {t,r:await api('/discover/'+t,q)};
   };
+  /* Si presque tout est déjà vu ou masqué dans une page, on enchaîne sur les suivantes (5 au plus) */
+  let first=null, got=0;
+  for(let turn=0;turn<5;turn++){
   try{
     const R=await Promise.all(T.map(one));
     if(id!=LDID) return;
-    const key=y=>B.sort=='popularity.desc'?(y.popularity||0):B.sort=='vote_average.desc'?(y.vote_average||0):(Date.parse(y.release_date||y.first_air_date||'')||0);
+    const key=y=>B.sort=='popularity.desc'||B.sort=='up'?(y.popularity||0):B.sort=='vote_average.desc'?(y.vote_average||0):(Date.parse(y.release_date||y.first_air_date||'')||0);
     let L=R.flatMap(({t,r})=>r.results.map(y=>({y,t})));
     if(T.length>1) L.sort((a,b)=>key(b.y)-key(a.y));
     let O=L.map(({y,t})=>put(y,t)).filter(Boolean);
@@ -1377,11 +1452,15 @@ async function load(reset){
     O=O.filter(o=>!S.hd[wk(o)]);
     const K=new Set(B.items.map(o=>o.type+o.id)); O=O.filter(o=>!K.has(o.type+o.id));
     if(B.grp=='genre') await genres().catch(()=>{});
-    B.items.push(...O);
-    if(reset&&!B.items.length) g.innerHTML='<p class="msg">Rien à afficher ici avec ces filtres.</p>';
-    else renderGrid(!reset&&O[0]?O[0].type+O[0].id:null);
-    g.style.minHeight=''; $('#more').innerHTML=R.some(({r})=>B.page<r.total_pages)?'<button id="more-b">Voir plus</button>':'';
-  }catch(e){if(id==LDID){g.innerHTML=`<p class="msg">${esc(e.message)}</p>`; g.style.minHeight=''}}
+    B.items.push(...O); got+=O.length; if(!first&&O[0]) first=O[0].type+O[0].id;
+    const nx=R.some(({r})=>B.page<Math.min(r.total_pages,500));
+    if(nx&&got<12&&turn<4){B.page++; continue}
+    if(!B.items.length) g.innerHTML=`<p class="msg">${nx?'Rien de nouveau dans les premiers résultats : tout est déjà vu ou masqué. « Voir plus » continue la recherche.':'Rien à afficher ici avec ces filtres.'}</p>`;
+    else renderGrid(!reset?first:null);
+    g.style.minHeight=''; $('#more').innerHTML=nx?'<button id="more-b">Voir plus</button>':'';
+  }catch(e){if(id==LDID){if(B.items.length&&!reset){B.page--; toast(e.message)} else g.innerHTML=`<p class="msg">${esc(e.message)}</p>`; g.style.minHeight=''}}
+  return;
+  }
 }
 const encU=encodeURIComponent;
 const PL={'Netflix':t=>'https://www.netflix.com/search?q='+encU(t),'Amazon Prime Video':t=>'https://www.primevideo.com/search/?phrase='+encU(t)};
@@ -1452,7 +1531,9 @@ const IO=new IntersectionObserver(es=>es.forEach(e=>{
     const z=c.querySelector('.bd'); if(z) z.innerHTML=bd(a,o);
   }).catch(()=>{});
 }),{rootMargin:'600px'});
-function badges(){document.querySelectorAll('.card:not([data-b])').forEach(c=>{c.dataset.b=1; IO.observe(c)}); if(SELON) refreshPicks()}
+/* Téléphone : l'onglet secondaire choisi (« Mon serveur », « Masqués »…) reste visible */
+const tabsVis=()=>V.querySelectorAll('.tabs2').forEach(z=>{if(z._c||z.scrollWidth<=z.clientWidth) return; z._c=1; const a=z.querySelector('.on'); if(a) z.scrollLeft=a.offsetLeft-z.offsetLeft-(z.clientWidth-a.offsetWidth)/2});
+function badges(){tabsVis(); document.querySelectorAll('.card:not([data-b])').forEach(c=>{c.dataset.b=1; IO.observe(c)}); if(SELON) refreshPicks()}
 const MO=new MutationObserver(badges); MO.observe(V,{childList:true,subtree:true}); MO.observe($('#sres'),{childList:true,subtree:true}); MO.observe(M,{childList:true,subtree:true});
 
 /* ---------- Recherche instantanée, tolérante aux fautes ---------- */
@@ -1487,7 +1568,9 @@ async function runS(q){
   try{
     await provs();
     const sgP=api('/search/collection',{query:q}).then(r=>(r.results||[]).filter(x=>sim(q,x.name||'')>.55).slice(0,8)).catch(()=>[]);
-    const lists=await Promise.all(variants(q).map(v=>api('/search/multi',{query:v}).then(r=>r.results).catch(()=>[])));
+    /* Films à venir : demandés à part (année en cours et deux suivantes), sinon ils se perdent derrière les anciens titres du même nom */
+    const td=dnow(), y0=+td.slice(0,4), nxP=q.length<4?[]:[y0,y0+1,y0+2].map(y=>api('/search/movie',{query:q,primary_release_year:y}).then(r=>(r.results||[]).map(x=>Object.assign({},x,{media_type:'movie'}))).catch(()=>[]));
+    const lists=await Promise.all([...variants(q).map(v=>api('/search/multi',{query:v}).then(r=>r.results).catch(()=>[])),...nxP]);
     if(id!=sid) return;
     const m=new Map(), pm=new Map();
     lists.flat().forEach(y=>{if(y&&y.media_type=='person'){const sc=sim(q,y.name||''); if(sc>.55&&(!pm.has(y.id)||pm.get(y.id).sc<sc)) pm.set(y.id,{y,sc})}});
@@ -1495,20 +1578,25 @@ async function runS(q){
     lists.flat().forEach(y=>{
       const o=put(y); if(!o) return;
       const sc=Math.max(sim(q,o.title),sim(q,y.original_title||y.original_name||'')), v=sc+Math.min((y.popularity||0)/300,.15), k=o.type+o.id;
-      if(!m.has(k)||m.get(k).v<v) m.set(k,{o,v,sc});
+      const d=y.release_date||y.first_air_date||''; if(d>td) UPD[wk(o)]=d;
+      if(!m.has(k)||m.get(k).v<v) m.set(k,{o,v,sc,up:d>td});
     });
-    const L=[...m.values()].filter(x=>x.sc>.45).sort((a,b)=>b.v-a.v).slice(0,24);
+    const L0=[...m.values()].filter(x=>x.sc>.45).sort((a,b)=>b.v-a.v), L=L0.filter(x=>!x.up).slice(0,24), U=rowUp(L0.filter(x=>x.up).slice(0,12).map(x=>x.o));
+    /* Les disponibilités demandent beaucoup de réponses : si elles tardent, on montre déjà les titres, puis on les range */
+    const acr=PL2.length?`<h2>Acteurs et réalisateurs</h2><div class="row">${PL2.map(p=>pCard(p.id,p.name,p.profile_path,(DEPT[p.known_for_department]||'')+(S.pa[p.id]?' · ♥':''))).join('')}</div>`:'';
+    const tw=setTimeout(()=>{if(id==sid) box.innerHTML=row('Résultats <small>vérification de tes abonnements…</small>',L.map(x=>x.o))+U+acr},250);
     await pool(L,async x=>{try{x.a=await avail(x.o)}catch(e){x.a=null}});
-    if(id!=sid) return;
+    if(id!=sid) return clearTimeout(tw);
     const has=a=>a&&(a.sub.length||a.free.length);
     const oth=a=>(a.other||[]).length;
     await cineSets().catch(()=>{});
     const onSv=x=>S.sv[wk(x.o)]=='s', srv=L.filter(onSv).map(x=>x.o);
     const inc=L.filter(x=>!onSv(x)&&has(x.a)).map(x=>x.o), rest=L.filter(x=>!onSv(x)&&!has(x.a)).map(x=>x.o), sg=await sgP;
-    if(id!=sid) return;
+    clearTimeout(tw); if(id!=sid) return;
+    const fa=document.activeElement, fs=fa&&fa!=box&&box.contains(fa)?(fa.dataset.k?`#sres [data-k="${fa.dataset.k}"]`:fa.dataset.pp?`#sres [data-pp="${fa.dataset.pp}"]`:''):'';
     const sgr=sg.length?`<h2>Sagas</h2><div class="row">${sg.map(x=>sagaCard(x.id,{n:x.name,p:x.poster_path})).join('')}</div>`:'';
-    const acr=PL2.length?`<h2>Acteurs et réalisateurs</h2><div class="row">${PL2.map(p=>pCard(p.id,p.name,p.profile_path,(DEPT[p.known_for_department]||'')+(S.pa[p.id]?' · ♥':''))).join('')}</div>`:'';
-    box.innerHTML=row('💾 Sur ton serveur perso',srv)+(inc.length?row('Inclus dans tes abonnements ou gratuit',inc):(srv.length?'':'<p class="msg">Rien d\u2019inclus ou de gratuit pour cette recherche.</p>'))+acr+sgr+row('Autres résultats : payant, au cinéma, autres plateformes\u2026',rest)+(L.length||PL2.length?'':'<p class="msg">Aucun résultat proche.</p>');
+    box.innerHTML=row('💾 Sur ton serveur perso',srv)+(inc.length?row('Inclus dans tes abonnements ou gratuit',inc):(srv.length?'':'<p class="msg">Rien d\u2019inclus ou de gratuit pour cette recherche.</p>'))+acr+sgr+U+row('Autres résultats : payant, au cinéma, autres plateformes\u2026',rest)+(L0.length||PL2.length?'':'<p class="msg">Aucun résultat proche.</p>');
+    if(fs) refocus(fs);
   }catch(e){if(id==sid) box.innerHTML=`<p class="msg">${esc(e.message)}</p>`}
 }
 $('#sbtn').onclick=()=>SR.hidden?openS():closeS();
@@ -1532,7 +1620,7 @@ function csv(t){
   const h=(rows.shift()||[]).map(x=>x.trim().toLowerCase().replace(/^\ufeff/,''));
   return rows.filter(x=>x.length>1||x[0]).map(x=>Object.fromEntries(h.map((k,i)=>[k,(x[i]||'').trim()])));
 }
-const dt=v=>{if(!v) return ''; const d=new Date(String(v).replace(' ','T')); return isNaN(d)?'':d.toISOString().slice(0,10)};
+const dt=v=>{if(!v) return ''; let s=String(v).trim(); if(/^\d{4}-\d\d-\d\d /.test(s)) s=s.replace(' ','T'); const d=new Date(s); if(isNaN(d)) return ''; return /^\d{4}-\d\d-\d\d$/.test(s)?s:new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10)};
 const epn=r=>{const a=+(r.season_number||r.s_no||r.episode_season_number||r.season||r.seasonnumber||r['season number']||0), b=+(r.episode_number||r.ep_no||r.number||r.episode||r.episodenumber||r['episode number']||0); return a&&b?[a,b]:null};
 const pc=r=>{const k=Object.keys(r).find(k=>(/(episode|épisode|ep).*(watched|seen|vu)|(watched|seen|vu).*(episode|épisode|ep)/i.test(k))&&/^\d+$/.test(r[k])); return k?+r[k]:0};
 function ents(n,t){
@@ -1617,7 +1705,7 @@ async function imp(files){
       if(INVH.test(t)){inv++; await svImp(t); continue}
       if(/\.json$/i.test(f.name)){
         const j=JSON.parse(t);
-        if(j.app=='ma-tele'&&j.l){ Object.assign(S.ep,j.ep||{}); Object.assign(S.wd,j.wd||{}); Object.assign(S.nt,j.nt||{}); Object.assign(S.wt,j.wt||{}); Object.assign(S.stop,j.stop||{}); Object.assign(S.uf,j.uf||{}); Object.assign(S.ad,j.ad||{}); Object.assign(S.rw,j.rw||{}); bkImp(j); if(j.svc&&j.svc.length) S.svc=j.svc; for(const a in j.l) j.l[a].forEach(o=>{IT[o.type+o.id]=o; if(!(S.l[a]||[]).some(x=>x.type+x.id==o.type+o.id)){(S.l[a]=S.l[a]||[]).push(o); own++}}); continue }
+        if(j.app=='ma-tele'&&j.l){ bkEp(j); Object.assign(S.nt,j.nt||{}); Object.assign(S.stop,j.stop||{}); Object.assign(S.uf,j.uf||{}); Object.assign(S.ad,j.ad||{}); bkImp(j); if(j.svc&&j.svc.length) S.svc=j.svc; for(const a in j.l) j.l[a].forEach(o=>{IT[o.type+o.id]=o; if(!(S.l[a]||[]).some(x=>x.type+x.id==o.type+o.id)){(S.l[a]=S.l[a]||[]).push(o); own++}}); bkLists(); continue }
       }
       if(/^(people|notes)\b.*\.csv$/i.test(f.name)||(mode!='auto'&&/^hidden\b.*\.csv$/i.test(f.name))){D.push(f.name+' : ignoré (ne contient pas de visionnages)'); continue}
       const kd=mode=='auto'?(/^favou?ri/i.test(f.name)?'fv':/^lists?\b/i.test(f.name)?'cl':/collection/i.test(f.name)?'co':/^hidden\b/i.test(f.name)?'hd':''):'', md=kd?'k':mode=='auto'?(/watchlist|wishlist|a[-_ ]?voir|to[-_ ]?watch|envies/i.test(f.name)?'todo':'seen'):mode;
@@ -1745,12 +1833,13 @@ function exp(){
 }
 function showReset(){
   POPK='reset'; POP.hidden=false;
-  POP.innerHTML=`<div class="pbx"><p><b>Tout effacer ?</b></p><p>Listes, épisodes vus, notes et dates seront supprimés, ici et sur les appareils synchronisés. <b>Irréversible</b> : exporte ta liste avant.</p><input id="rsw" placeholder="Tape EFFACER" autocomplete="off"><div class="acts"><button id="rsok" data-rsok="1" disabled>Tout effacer</button><button data-rscn="1">Annuler</button></div></div>`;
+  POP.innerHTML=`<div class="pbx"><p><b>Tout effacer ?</b></p><p>Listes, épisodes vus, notes, dates, acteurs favoris et marques « Mon serveur » seront supprimés, ici et sur les appareils synchronisés. <b>Irréversible</b> : exporte ta liste avant.</p><input id="rsw" placeholder="Tape EFFACER" autocomplete="off"><div class="acts"><button id="rsok" data-rsok="1" disabled>Tout effacer</button><button data-rscn="1">Annuler</button></div></div>`;
   const i=$('#rsw'), b=$('#rsok'); i.oninput=()=>{b.disabled=i.value.trim().toUpperCase()!='EFFACER'}; i.focus();
 }
 function resetAll(){
   S.l={todo:[],doing:[],seen:[],liked:[]};
-  for(const k of ['ep','wd','wt','nt','stop','uf','ad','dflt','rt','tc','rel','er','rw','fv','hd','co','ps','vd','sp','cl','mt','bc','cc']) S[k]={};
+  for(const k of ['ep','wd','wt','nt','stop','uf','ad','dflt','rt','tc','rel','er','rw','fv','hd','co','ps','vd','sp','cl','mt','bc','cc','pa','sv']) S[k]={};
+  S.svq=[]; S.svInv=''; /* l'inventaire intégré sera remis au prochain lancement */
   for(const o of [IT,TI,SD,AV]) for(const k in o) delete o[k];
   UP=[]; save();
 }
@@ -1851,7 +1940,7 @@ async function loadUp(){
   },6);
   out.sort((a,b)=>a.d.localeCompare(b.d)); UP=out; lazySave();
   await cineSets().catch(()=>{});
-  const z=$('#hl'); if(z&&CURT=='home') keepPos(()=>{z.innerHTML=homeLists()});
+  if(CURT=='home') setHL();
 }
 /* v33 : bannière « Reprendre la lecture » (1re série de la rangée Reprendre) */
 function renderHero(){
@@ -1875,17 +1964,46 @@ const homeLists=()=>{
   const h=H.o.filter(k=>!H.off[k]&&F[k]).map(k=>F[k]()).join('');
   return h||'<p class="msg">Rien à afficher pour l’instant. Ajoute des titres avec « À regarder » depuis le Catalogue ou la recherche, ou choisis d’autres sections avec « Personnaliser l’accueil ».</p>';
 };
-function keepPos(fn,ex){
-  const y=scrollY; if(y<=0){fn(); return}
+/* Un rafraîchissement ne fait perdre ni la sélection (télécommande) ni la position des rangées */
+function keepFoc(fn){
+  const Q='button,a[href],input,select,summary', a=document.activeElement, in0=!!a&&a!==V&&V.contains(a);
+  const at=in0&&[...a.attributes].find(x=>/^data-(?!b$|x$|keep$)/.test(x.name)), s=!in0?'':a.id?'#'+a.id:at?'['+at.name+'="'+CSS.escape(at.value)+'"]':'';
+  const n=s?[...V.querySelectorAll(s)].indexOf(a):0, i=in0?[...V.querySelectorAll(Q)].indexOf(a):-1;
+  const nm=r=>(r.previousElementSibling||{}).textContent||'', R=[...V.querySelectorAll('.row:not(.wrap)')].filter(r=>r.scrollLeft>0).map(r=>[r,nm(r),r.scrollLeft]);
+  fn();
+  R.forEach(([r,t,x])=>{if(document.contains(r)) return; const z=[...V.querySelectorAll('.row:not(.wrap)')].find(q=>nm(q)==t); if(z) z.scrollLeft=x});
+  if(!in0||document.contains(a)||V.contains(document.activeElement)) return;
+  const L=s?[...V.querySelectorAll(s)]:[], E=[...V.querySelectorAll(Q)], b=L[n]||L[0]||E[Math.min(i,E.length-1)]; if(b) b.focus();
+}
+function keepPos(fn0,ex){
+  const fn=()=>keepFoc(fn0), y=scrollY; if(y<=0){fn(); return}
   const all=[...document.querySelectorAll('#view .card[data-k]')].filter(e=>e!==ex), a=all.find(e=>e.getBoundingClientRect().bottom>0);
   const k=a&&a.dataset.k, n=a?all.filter(e=>e.dataset.k==k).indexOf(a):0, t=a?a.getBoundingClientRect().top:0;
   fn();
   const b=k&&[...document.querySelectorAll(`#view .card[data-k="${k}"]`)][n];
   scrollTo(0,b?scrollY+b.getBoundingClientRect().top-t:y);
 }
-function liveRefresh(){
-  refreshBars();
-  if(CURT=='home'){const z=$('#hl'); if(z) keepPos(()=>{z.innerHTML=homeLists()}); renderTime(); loadUp(); renderHero()}
+/* Fiche ouverte : la page derrière est mise à jour un peu après, ou à la fermeture, pour que l'appui réponde tout de suite */
+let LRT=0;
+function liveRefresh(now){
+  clearTimeout(LRT); LRT=0;
+  if(!M.hidden&&now!==1){refreshBars('#modal .card'); LRT=setTimeout(()=>liveRefresh(1),1200); return}
+  keepFoc(liveRefresh0);
+}
+/* Contenu identique : on ne redessine pas, on met seulement à jour les barres et les pastilles */
+const repaint=q=>document.querySelectorAll(q).forEach(c=>{const k=c.dataset.k, o=IT[k]; if(!o) return; if((o.type=='tv'&&!TI[o.id])||!AV[k]) IO.observe(c); else paint(c,o)}); /* infos à recharger : la carte se remet à jour quand elle est visible */
+function setHL(){
+  const z=$('#hl'); if(!z) return; const h=homeLists();
+  if(z._h===h){repaint('#hl .card'); return}
+  z._h=h; keepPos(()=>{z.innerHTML=h});
+}
+function setV(h){
+  if(V._h===h&&V.firstChild&&V._f===V.firstChild){repaint('#view .card'); return}
+  V.innerHTML=h; V._h=h; V._f=V.firstChild;
+}
+function liveRefresh0(){
+  refreshBars(['home','list','history'].indexOf(CURT)>=0?'#sres .card,#modal .card':'');
+  if(CURT=='home'){setHL(); renderTime(); loadUp(); renderHero()}
   else if(CURT=='list') list();
   else if(CURT=='history') history();
   else if(CURT=='agenda') renderAg();
@@ -1940,7 +2058,7 @@ function applyM(m){
   for(const x of m.ep){const [id,sn,e]=x.split(':'); if(!(+e>0)) continue; ep[id]=ep[id]||{}; ep[id][sn]=ep[id][sn]||[]; ep[id][sn].push(+e)}
   for(const id in ep) for(const sn in ep[id]) ep[id][sn].sort((a,b)=>a-b);
   S.l=L; S.ep=ep; S.wd=m.wd; S.wt=m.wt; S.nt=m.nt; S.stop=m.stop; S.uf=m.uf||{}; S.ad=m.ad; if(m.svc.size) S.svc=[...m.svc]; S.sn=(m.nm&&m.nm.n)||''; showSn(); S.rw=Object.fromEntries(Object.entries(m.rw||{}).map(([k,v])=>[k,String(v).split(',')]));
-  S.fv=m.fv||{}; S.hd=m.hd||{}; S.co=m.co||{}; S.ps=m.ps||{}; S.vd=m.vd||{}; S.cl=m.cl||{}; S.mt=m.mt||{}; S.pa=m.pa||{}; S.sv=m.sv||{}; S.sp={}; for(const x of (m.sp||[])){const [id,e]=x.split(':'); if(+e>0) (S.sp[id]=S.sp[id]||[]).push(+e)} for(const k in S.mt){const o=S.mt[k]; if(o&&!IT[o.type+o.id]) IT[o.type+o.id]=o}
+  S.fv=m.fv||{}; S.hd=m.hd||{}; S.co=m.co||{}; S.ps=m.ps||{}; S.vd=m.vd||{}; S.cl=Object.fromEntries(Object.entries(m.cl||{}).map(([k,x])=>[k,Object.assign({},x,{it:(x.it||[]).slice()})])); S.mt=m.mt||{}; S.pa=m.pa||{}; S.sv=m.sv||{}; S.sp={}; for(const x of (m.sp||[])){const [id,e]=x.split(':'); if(+e>0) (S.sp[id]=S.sp[id]||[]).push(+e)} for(const k in S.mt){const o=S.mt[k]; if(o&&!IT[o.type+o.id]) IT[o.type+o.id]=o}
   for(const [k,o0] of Object.entries(m.it)){
     if(!ep[k.slice(1)]) continue;
     const o=old.get(k)||o0; IT[o.type+o.id]=o; placeTv(o);
@@ -1982,8 +2100,16 @@ function setSy(st,msg){
   const t=$('#sst'); if(t&&st=='err') t.textContent=msg||'';
 }
 function showSn(){const z=$('#sn'); if(z){z.textContent=S.sn||''; z.title=S.sn?'Session : '+S.sn:''}}
-function schedSync(){ if(!S.syncId) return; clearTimeout(SYT); SYT=setTimeout(()=>syncNow(),800) }
-async function syncNow(){
+function schedSync(){ if(!S.syncId) return; SYD=1; clearTimeout(SYT); SYT=setTimeout(()=>syncNow(),800) }
+/* Contrôle automatique toutes les 20 s : si rien n'a bougé, ni ici ni sur GitHub, on s'arrête après la lecture (pas de déchiffrement ni de comparaison).
+   SYD : données modifiées ici depuis la dernière synchro. SYV : version distante déjà traitée. Contrôle complet au moins toutes les 5 minutes, et à chaque modification, retour sur l'appli ou appui sur « Synchroniser ». */
+let SYD=1, SYV='', SYF=0;
+/* Deux appareils qui envoient au même instant : le second écrase l'envoi du premier sans l'avoir lu. Chaque envoi porte donc la liste des versions qu'il contient
+   (env.h, à côté des données chiffrées, ignorée par les anciennes versions). SYB : dernières versions connues ici, la plus récente en premier (mémoire seulement).
+   Si la plus récente manque dans la liste, on compare avec la dernière version commune : ce qui a été écrasé est remis, au lieu d'être pris pour une suppression. */
+const SYB=[], syb=(iv,p)=>{if(!iv) return; const i=SYB.findIndex(x=>x.iv===iv); if(i>=0) SYB.splice(i,1); SYB.unshift({iv,p}); SYB.length=Math.min(SYB.length,6)};
+const sybase=env=>{const has=x=>x.iv===env.iv||env.h.includes(x.iv); if(!SYB.length||!env||!Array.isArray(env.h)||has(SYB[0])) return S.base; const c=SYB.find(has); return c?c.p:S.base};
+async function syncNow(auto){
   if(!S.syncId||!S.key) return;
   if(SYING){SYQ=true; return}
   SYING=true; setSy('wait');
@@ -1991,21 +2117,24 @@ async function syncNow(){
     let changedAny=false;
     for(let essai=0;essai<4;essai++){
       const env=await sget(), join=!S.base;
+      if(auto&&!SYD&&!join&&env&&env.iv&&env.iv===SYV&&Date.now()-SYF<3e5) break;
+      SYD=0;
       if(!join&&!(env&&env.ct)) throw new Error('Données distantes vides ou illisibles : synchro suspendue pour protéger tes données.');
-      const rem=fromPayload(env&&env.ct?await dec(env):{}), loc=snap(), base=fromPayload(S.base||{});
+      const rem=fromPayload(env&&env.ct?await dec(env):{}), loc=snap(), base=fromPayload((join?null:sybase(env))||{});
       /* Appareil resté en v34 : il renvoie les données sans les nouveaux champs. Champ absent = inchangé (on garde la base), puis on le renvoie. */
       const remM=Object.assign({},rem); for(const f of NEWF) if(rem[f]===undefined) remM[f]=base[f];
       if(join&&rem.svc.size) loc.svc=new Set();
-      const m=mergeAll(base,loc,remM), cm=canon(m), changed=cm!==canon(loc), needPush=cm!==canon(rem);
+      const m=mergeAll(base,loc,remM), pm=toPayload(m), cm=JSON.stringify(pm), changed=cm!==canon(loc), needPush=cm!==canon(rem); /* pm : copie figée, car après applyM les objets de m sont ceux de S : un changement fait pendant l'envoi ne doit pas entrer dans la base */
       if(changed){applyM(m); changedAny=true}
-      if(!needPush){S.base=toPayload(m); persist(); break}
-      await sput(await enc(toPayload(m)));
+      if(!needPush){S.base=pm; persist(); syb(env&&env.iv,S.base); SYV=(env&&env.iv)||''; SYF=Date.now(); break}
+      const out=await enc(pm); out.h=[env&&env.iv].concat((env&&env.h)||[]).filter(Boolean).slice(0,200);
+      await sput(out);
       const chk=await sget();
-      if(chk&&chk.ct&&canon(fromPayload(await dec(chk)))===cm){S.base=toPayload(m); persist(); break}
+      if(chk&&chk.ct&&canon(fromPayload(await dec(chk)))===cm){S.base=pm; persist(); syb(env&&env.iv,toPayload(remM)); syb(out.iv,S.base); SYV=chk.iv||''; SYF=Date.now(); break}
     }
     setSy('ok');
     if(changedAny) liveRefresh();
-  }catch(e){setSy('err',friendly(e))}
+  }catch(e){SYD=1; setSy('err',friendly(e))}
   finally{SYING=false; if(SYQ){SYQ=false; schedSync()}}
 }
 async function createSync(){
@@ -2081,7 +2210,7 @@ function toast(t){let z=$('#toast'); if(!z){z=document.createElement('div'); z.i
 let POPF=null, DQ=null, POPCB=null, CFY=null;
 const NEWPOP=k=>!!k&&!['prev','rate','reset'].includes(k);
 function openPop(k,h,f){if(POP.hidden) POPF=document.activeElement; POPK=k; POP.hidden=false; POP.innerHTML=h; const x0=POP.firstElementChild; if(x0) x0.classList.add('px'); const b=(f&&POP.querySelector(f))||POP.querySelector('button:not(:disabled),input,select'); if(b) b.focus()}
-function closePop(){hidePop(); DQ=null; const f=POPF, cb=POPCB; POPF=null; POPCB=null; if(f&&document.contains(f)) f.focus(); if(cb) cb()}
+function closePop(){hidePop(); DQ=null; const f=POPF, cb=POPCB; POPF=null; POPCB=null; if(f&&document.contains(f)) f.focus(); else if(f){const q=tcSel(f), g=q&&(M.hidden?V:M).querySelector(q); if(g) g.focus()} /* bouton redessiné entre-temps : on le retrouve */ if(cb) cb()}
 function confirmPop(t,x,ok,fn){CFY=fn; openPop('cfy',`<div class="pbx"><p><b>${esc(t)}</b></p><p class="msg">${esc(x)}</p><div class="acts"><button class="dgr" data-cfy="1">${esc(ok)}</button><button data-pcl="1">Annuler</button></div></div>`,'[data-pcl]')}
 POP.addEventListener('click',e=>{if(e.target===POP&&NEWPOP(POPK)) closePop()});
 /* Choix d'une date : aujourd'hui, hier, autre date, date inconnue ('?') */
@@ -2219,16 +2348,16 @@ async function selAct(a){
   if(a=='rml'){const l=S.cl[LCUR]; if(l){l.it=l.it.filter(w=>!W.includes(w)); l.t=Date.now()} done2('Retirés de la liste')}
 }
 async function bulkSeen(L,d){
-  toast('Mise à jour…'); let n=0;
+  toast('Mise à jour…'); let n=0, ko=0;
   await pool(L,async o=>{
     try{
       if(o.type=='movie'){if(!isWatched(o)){addView('m'+o.id,d); n++} return}
       const i=await tvInfo(o), e=S.ep[o.id]=S.ep[o.id]||{}; let add=0;
       for(const x of i.ss){if(!x.a) continue; const a=e[x.n]=e[x.n]||[]; for(let k=1;k<=x.a;k++) if(!a.includes(k)){a.push(k); add++; if(d!='?') S.vd[epK(o.id,x.n,k)]=d}}
       if(add){n++; touch('t'+o.id,d); delete S.stop['t'+o.id]; delete S.uf['t'+o.id]; syncList(o)}
-    }catch(err){}
+    }catch(err){ko++}
   },4);
-  done2(n?plur(n,'titre')+' marqué'+(n>1?'s':'')+' comme vu'+(n>1?'s':''):'Rien à changer : déjà vus');
+  done2(n?plur(n,'titre')+' marqué'+(n>1?'s':'')+' comme vu'+(n>1?'s':'')+(ko?' · '+plur(ko,'série')+' non modifiée'+(ko>1?'s':'')+' (pas de réponse de TMDB)':''):ko?plur(ko,'série')+' non modifiée'+(ko>1?'s':'')+' : pas de réponse de TMDB, réessaie plus tard':'Rien à changer : déjà vus');
 }
 function bulkUnseen(L){for(const o of L){if(o.type=='movie'){S.l.seen=S.l.seen.filter(x=>!(x.type=='movie'&&x.id==o.id)); const k='m'+o.id; delete S.wd[k]; delete S.vd[k]; delete S.rw[k]} else resetTv(o.id)} done2(plur(L.length,'titre')+' remis à « non vu »')}
 
@@ -2321,8 +2450,8 @@ const mBtns=()=>'<button class="xbtn" data-a="x" aria-label="Fermer">✕</button
 const mBox=()=>M.querySelector('.box');
 function openM(e){
   if(M.hidden){MST=[]; LAST=document.activeElement}
-  else{const c=MST[MST.length-1], b=mBox(); if(c) c.sc=(b&&b.scrollTop)||M.scrollTop; if(MST.length) HIST.pushState({ov:1},'')}
-  MST.push(e); showM(e);
+  else{const c=MST[MST.length-1], b=mBox(); if(c) c.sc=(b&&b.scrollTop)||M.scrollTop}
+  MST.push(e); showM(e); ovPush();
 }
 function showM(e){MTK++; if(e.t=='d') detail(e.k,1); else if(e.t=='p') person(e.id); else if(e.t=='c') saga(e.id); else if(e.t=='u') univ(e.id)}
 function mBack(){
@@ -2518,14 +2647,15 @@ const GF=[['act','Action et aventure','28|12','10759'],['ani','Animation','16','
 const PER=[['2020','Depuis 2020','2020-01-01',''],['2010','2010 à 2019','2010-01-01','2019-12-31'],['2000','2000 à 2009','2000-01-01','2009-12-31'],['1990','Années 1990','1990-01-01','1999-12-31'],['old','Avant 1990','','1989-12-31']];
 const DUR={c:[[0,89],[0,30]],m:[[90,130],[31,50]],l:[[131,0],[51,0]]};
 let FOPEN=false;
-const nF=()=>['g','per','nm','du','st'].filter(k=>B[k]).length;
+const nF=()=>(B.sort=='up'?['g']:['g','per','nm','du','st']).filter(k=>B[k]).length;
 const fltBtn=()=>`<button class="pill ${nF()?'on':''}" data-flt="1" aria-expanded="${FOPEN}">Filtres${nF()?' ('+nF()+')':''}</button>`;
 const fsel=(id,lab,cur,all,opts)=>`<label class="sl">${lab}<select id="${id}"><option value="">${all}</option>${opts.map(([v,t])=>`<option value="${v}"${cur==v?' selected':''}>${t}</option>`).join('')}</select></label>`;
-const fltPanel=()=>`<div id="fpan"${FOPEN?'':' hidden'}>${fsel('f-g','Genre',B.g,'Tous',GF.map(x=>[x[0],x[1]]))}${fsel('f-per','Période',B.per,'Toutes',PER.map(x=>[x[0],x[1]]))}${fsel('f-nm','Note TMDB',B.nm,'Toutes',[['6','6 et plus'],['7','7 et plus'],['8','8 et plus']])}${fsel('f-du','Durée',B.du,'Toutes',[['c','Courte (film < 1 h 30, épisode ≤ 30 min)'],['m','Moyenne'],['l','Longue (film > 2 h 10, épisode > 50 min)']])}${fsel('f-st','Séries',B.st,'En cours ou terminées',[['cur','En cours'],['end','Terminées']])}${nF()?'<button class="pill" data-frs="1">Réinitialiser</button>':''}</div>`;
+const fltPanel=()=>`<div id="fpan"${B.sort=='up'?' class="up"':''}${FOPEN?'':' hidden'}>${fsel('f-g','Genre',B.g,'Tous',GF.map(x=>[x[0],x[1]]))}${fsel('f-per','Période',B.per,'Toutes',PER.map(x=>[x[0],x[1]]))}${fsel('f-nm','Note TMDB',B.nm,'Toutes',[['6','6 et plus'],['7','7 et plus'],['8','8 et plus']])}${fsel('f-du','Durée',B.du,'Toutes',[['c','Courte (film < 1 h 30, épisode ≤ 30 min)'],['m','Moyenne'],['l','Longue (film > 2 h 10, épisode > 50 min)']])}${fsel('f-st','Séries',B.st,'En cours ou terminées',[['cur','En cours'],['end','Terminées']])}${nF()?'<button class="pill" data-frs="1">Réinitialiser</button>':''}</div>`;
 function wireFlt(){[['f-g','g'],['f-per','per'],['f-nm','nm'],['f-du','du'],['f-st','st']].forEach(([id,k])=>{const s=$('#'+id); if(s) s.onchange=()=>{B[k]=s.value; fltRefresh(id)}})}
 function fltRefresh(id){const b=V.querySelector('[data-flt]'); if(b) b.outerHTML=fltBtn(); const p=$('#fpan'); if(p){p.outerHTML=fltPanel(); wireFlt()} if(id) refocus('#'+id); load(true)}
 function fltQ(q,t,dk){
   if(B.g){const g=GF.find(x=>x[0]==B.g), ids=g&&g[t=='movie'?2:3]; if(!ids) return false; q.with_genres=ids}
+  if(B.sort=='up') return true;
   if(B.per){const p=PER.find(x=>x[0]==B.per); if(p){if(p[2]) q[dk+'.gte']=p[2]; if(p[3]&&!(q[dk+'.lte']&&q[dk+'.lte']<p[3])) q[dk+'.lte']=p[3]}}
   if(B.nm){q['vote_average.gte']=B.nm; q['vote_count.gte']=Math.max(+q['vote_count.gte']||0,t=='tv'?50:200)}
   if(B.du){const r=DUR[B.du][t=='movie'?0:1]; if(r[0]) q['with_runtime.gte']=r[0]; if(r[1]) q['with_runtime.lte']=r[1]}
@@ -2568,8 +2698,8 @@ const agDesc=e=>(e.k=='ep'&&e.n?e.n+'\n':'')+'Ajouté depuis Appli Suivi Film / 
 function agFiltered(){const t=dnow(), lim=AGR=='all'?'9999':dAdd(t,+AGR); return AGE.filter(e=>(FT=='all'||e.o.type==FT)&&e.d<=lim&&!(e.d<t&&(e.k=='ep'?epOn(epK(e.o.id,e.s,e.e)):isWatched(e.o)))&&!hid(e.o))}
 async function agenda(){
   V.innerHTML=`<h1>Calendrier <small class="xl">épisodes des séries que tu suis et films de ta liste</small></h1><div class="tb">${ftBar()}<div class="pv seg">${[['30','30 jours'],['90','3 mois'],['all','Tout']].map(([v,t])=>`<button class="pill ${AGR==v?'on':''}" data-agr="${v}">${t}</button>`).join('')}</div><button class="pill agb" data-agall="1">Tout ajouter à mon agenda</button></div><div id="agl"><p class="msg">Chargement du calendrier\u2026</p></div>`;
-  focusFirst();
-  try{const ev=await agEvents(); if(CURT!='agenda') return; AGE=ev; renderAg()}
+  focusFirst(); if(AGE.length) renderAg(); /* déjà ouvert : l'ancien contenu s'affiche en attendant */
+  try{const ev=await agEvents(); if(CURT!='agenda') return; AGE=ev; keepFoc(renderAg)}
   catch(e){const z=$('#agl'); if(z) z.innerHTML=`<p class="msg">${esc(e.message)}</p>`}
 }
 function renderAg(){
@@ -2618,7 +2748,7 @@ const newsRow=()=>{const L=newsItems().filter(u=>FT=='all'||u.o.type==FT); retur
 const favRow=()=>row('Favoris',objs(byTs(S.fv)).filter(o=>!hid(o)));
 const listsRows=()=>Object.keys(S.cl).sort((a,b)=>(S.cl[b].t||0)-(S.cl[a].t||0)).slice(0,3).map(id=>row(`${esc(S.cl[id].n)} <small>liste</small>`,objs(S.cl[id].it).filter(o=>!hid(o)))).join('');
 const sagaHomeRow=()=>SGH&&SGH.length?`<h2>Sagas à compléter</h2><div class="row">${SGH.slice(0,12).map(x=>sagaCard(x.id,x.c,`${x.s.seen}/${x.s.rel} vus`)).join('')}</div>`:'';
-const recsHomeRow=()=>HRECS&&HRECS.length?rowS('Suggestions pour toi',HRECS.filter(o=>!hid(o))):'';
+const recsHomeRow=()=>HRECS&&HRECS.length?rowS('Suggestions pour toi'+recSrc(HRECS),HRECS.filter(o=>!hid(o))):'';
 function homeX(){
   const H=hcfg(), need=[];
   if(!H.off.news){
@@ -2627,7 +2757,7 @@ function homeX(){
   }
   if(!H.off.recs&&!HRECS) need.push(recs().then(r=>{HRECS=r}).catch(()=>{HRECS=[]}));
   if(!H.off.sagas&&!SGH) need.push(sagasTodo().then(r=>{SGH=r}).catch(()=>{SGH=[]}));
-  Promise.all(need).then(()=>{const z=$('#hl'); if(need.length&&z&&CURT=='home') keepPos(()=>{z.innerHTML=homeLists()}); nfCheck().then(nfSetup)});
+  Promise.all(need).then(()=>{if(need.length&&CURT=='home') setHL(); nfCheck().then(nfSetup)});
 }
 function hczPop(){
   const H=hcfg(), nm=k=>(HSEC.find(x=>x[0]==k)||[k,k])[1];
@@ -2697,11 +2827,13 @@ function journal(){
   const keys=[...days.keys()].sort().reverse(), t=dnow();
   let h=`<h1>Historique</h1>`+hseg()+`<div class="tb">${ftBar()}</div>`, shown=0;
   if(!keys.length) h+='<p class="msg">Le journal liste ce que tu as vu, jour par jour. Il se remplit quand tu coches des épisodes ou des films, ou quand tu ajoutes des dates (bouton « i » d\u2019un épisode, « Dates et revisionnages » d\u2019une saison, « Visionnages » d\u2019un film).</p>';
-  for(const d of keys.slice(0,JN)){
-    const G=[...days.get(d).values()].map(x=>Object.assign(x,{o:keyO(x.w)})).filter(x=>x.o&&(FT=='all'||x.o.type==FT)); if(!G.length) continue; shown++;
+  let more=false; /* on compte les jours affichés : avec « Films », les jours sans film ne prennent pas la place */
+  for(const d of keys){
+    const G=[...days.get(d).values()].map(x=>Object.assign(x,{o:keyO(x.w)})).filter(x=>x.o&&(FT=='all'||x.o.type==FT)); if(!G.length) continue; if(shown>=JN){more=true; break} shown++;
     h+=`<h2>${d==t?'Aujourd\u2019hui':d==dAdd(t,-1)?'Hier':fmtL(d)}</h2>`+G.map(x=>{const p=pst(x.o); return `<div class="jd"><button class="agp" data-k="${esc(x.o.type+x.o.id)}" aria-label="${esc(x.o.title)}">${p?`<img loading="lazy" src="${P185}${esc(p)}" alt="">`:'<i></i>'}</button><div class="agt"><b>${esc(x.o.title)}</b><span>${x.m?'Film':esc(epsTxt(x.eps))}</span></div>${x.rw?`<span class="rv">${x.rw==x.n?'Revu':x.rw+' revu'+(x.rw>1?'s':'')}</span>`:''}</div>`}).join('');
   }
-  if(keys.length>JN) h+='<p id="more"><button data-jmore="1">Voir plus</button></p>';
+  if(keys.length&&!shown) h+=`<p class="msg">Aucun ${FT=='movie'?'film':'épisode'} daté pour l’instant.</p>`;
+  if(more) h+='<p id="more"><button data-jmore="1">Voir plus</button></p>';
   if(und) h+=`<p class="msg">${plur(und,'visionnage')} sans date (importés ou cochés avant cette version) n\u2019apparaissent pas ici. Pour les dater : bouton « i » d\u2019un épisode, « Dates et revisionnages » d\u2019une saison, « Visionnages » d\u2019un film, ou réimporte ton export Moviebase (watched.csv).</p>`;
   V.innerHTML=h; scrollTo(0,y0);
 }
@@ -2796,7 +2928,9 @@ async function rgPop(o){
   openPop('rg',`<div class="pbx rgbx"><p><b>${esc(o.title)} : notes des épisodes</b></p><div id="rgg"><p class="msg">Chargement des notes…</p></div><div class="acts"><button data-pcl="1">Fermer</button></div></div>`,'[data-pcl]');
   try{
     const i=TI[o.id]||await tvInfo(o), ss=(i.ss||[]).filter(x=>x.n>0);
-    const L=await Promise.all(ss.map(x=>{const k=o.id+'-'+x.n; return SD[k]?Promise.resolve(SD[k]):api(`/tv/${o.id}/season/${x.n}`).then(d=>{SD[k]=d.episodes||[]; storeRt(o.id,x.n,SD[k]); return SD[k]})}));
+    const L=ss.map(()=>[]); let ko=0, er=null;
+    await pool(ss.map((x,j)=>[x,j]),async([x,j])=>{const k=o.id+'-'+x.n; try{if(!SD[k]){const d=await api(`/tv/${o.id}/season/${x.n}`); SD[k]=d.episodes||[]; storeRt(o.id,x.n,SD[k])} L[j]=SD[k]}catch(e){ko++; er=e}},4);
+    if(ko&&ko==ss.length) throw er;
     const z=$('#rgg'); if(!z) return;
     const mx=Math.max(0,...L.map(a=>a.length));
     if(!mx){z.innerHTML='<p class="msg">Aucun épisode.</p>'; return}
@@ -2805,9 +2939,9 @@ async function rgPop(o){
       h+=`<tr><th>E${e}</th>`+ss.map((x,j)=>{const ep=(L[j]||[]).find(y=>y.episode_number==e); if(!ep) return '<td></td>';
         const v=ep.vote_count?Math.round(ep.vote_average*10)/10:null, seen=epOn(epK(o.id,x.n,e));
         const lab=`S${x.n}E${e} · ${ep.name||'Épisode '+e} · ${v==null?'pas encore noté':fmtN(v)+'/10'}${seen?' · vu':''}`;
-        return `<td><button class="rgc" data-rgc="1" aria-label="${esc(lab)}" title="${esc(lab)}" style="background:${v==null?'var(--sf)':rgCol(v)};color:${v!=null&&v>=7&&v<8?'#2a2000':'#fff'}">${v==null?'–':v.toFixed(1)}</button></td>`}).join('')+'</tr>';
+        return `<td><button class="rgc" data-rgc="1" aria-label="${esc(lab)}" title="${esc(lab)}" style="background:${v==null?'var(--sf)':rgCol(v)};color:${v!=null&&v>=7&&v<8?'#2a2000':'#fff'}">${v==null?'–':fmtN(v.toFixed(1))}</button></td>`}).join('')+'</tr>';
     }
-    z.innerHTML=h+'</tbody></table>';
+    z.innerHTML=h+'</tbody></table>'+(ko?`<p class="msg">${plur(ko,'saison')} non chargée${ko>1?'s':''} : ferme et rouvre pour réessayer.</p>`:'');
   }catch(e){const z=$('#rgg'); if(z) z.innerHTML=`<p class="msg">${esc(e.message)}</p>`}
 }
 /* Acteurs favoris */
@@ -2822,16 +2956,24 @@ function actors(keep){
   const F=Object.keys(S.pa).map(id=>{const [n,p]=String(S.pa[id]).split('|'); return {id,n,p}}).sort((a,b)=>a.n.localeCompare(b.n,'fr'));
   const q=keep&&$('#acq')?$('#acq').value:'';
   V.innerHTML=`<h1>Acteurs <small class="xl">tes acteurs et réalisateurs favoris</small></h1><div class="keyrow"><input id="acq" placeholder="Chercher un acteur ou un réalisateur…" value="${esc(q)}"><button data-acs="1">Chercher</button></div><div id="acr">${ACR&&keep?ACR:''}</div><h2>Favoris <small>${F.length}</small></h2>${F.length?`<div class="row wrap">${F.map(x=>pCard(x.id,x.n,x.p,'')).join('')}</div>`:'<p class="msg">Aucun favori. Cherche un acteur, ouvre sa fiche puis « Ajouter aux acteurs favoris ». Sa fiche montre tous ses films et séries (jeu, réalisation…).</p>'}`;
-  const i=$('#acq'); i.onkeydown=e=>{if(e.key=='Enter'){e.preventDefault(); acSearch()}};
-  if(!keep) focusFirst();
+  const i=$('#acq'); i.onkeydown=e=>{if(e.key=='Enter'){e.preventDefault(); clearTimeout(ACT); acSearch()}};
+  i.oninput=()=>{clearTimeout(ACT); ACT=setTimeout(()=>acSearch(1),400)};
+  if(!keep){const b=document.documentElement.dataset.input!='mouse'&&V.querySelector('button'); if(b) b.focus(); else focusFirst()} /* tactile et télé : le clavier ne s'ouvre que si on choisit le champ */
 }
-async function acSearch(){
-  const q=($('#acq')||{}).value||''; const z=$('#acr'); if(!z||!q.trim()) return;
-  z.innerHTML='<p class="msg">Recherche…</p>';
-  try{const d=await api('/search/person',{query:q.trim()}); const L=(d.results||[]).slice(0,18);
+let ACID=0, ACT=0;
+/* live : pendant la frappe (le curseur reste dans le champ). Fautes tolérées comme dans la loupe. */
+async function acSearch(live){
+  const q=(($('#acq')||{}).value||'').trim(), z=$('#acr'), id=++ACID; if(!z) return;
+  if(q.length<2){ACR=null; z.innerHTML=''; return}
+  if(!live||!ACR) z.innerHTML='<p class="msg">Recherche…</p>';
+  try{
+    const R=await Promise.all(variants(q).map((v,i)=>api('/search/person',{query:v}).then(d=>d.results||[]).catch(e=>{if(!i) throw e; return []})));
+    if(id!=ACID||!$('#acr')) return;
+    const m=new Map(); R.forEach((r,i)=>r.forEach(p=>{const sc=sim(q,p.name||''); if((!i||sc>.55)&&!m.has(p.id)) m.set(p.id,{p,v:sc+Math.min((p.popularity||0)/100,.2)})}));
+    const L=[...m.values()].sort((a,b)=>b.v-a.v).slice(0,18).map(x=>x.p);
     ACR=L.length?`<h2>Résultats</h2><div class="row wrap">${L.map(p=>pCard(p.id,p.name,p.profile_path,(DEPT[p.known_for_department]||'')+(S.pa[p.id]?' · ♥':''))).join('')}</div>`:'<p class="msg">Aucun résultat.</p>';
-    if($('#acr')) $('#acr').innerHTML=ACR; refocus('#acr .card');
-  }catch(e){z.innerHTML=`<p class="msg">${esc(e.message)}</p>`}
+    $('#acr').innerHTML=ACR; if(!live) refocus('#acr .card');
+  }catch(e){if(id==ACID) z.innerHTML=`<p class="msg">${esc(e.message)}</p>`}
 }
 /* ---------- Clics des nouvelles fonctions (appelé avant le gestionnaire d'origine) ---------- */
 const CX={
@@ -2874,7 +3016,7 @@ const CX={
   hzt:v=>hzSet(v),
   hzm:(v,b)=>hzMove(v,+b.dataset.d),
   hzr:()=>{S.hm={}; hzSave('[data-hzr]')},
-  nwok:()=>{S.lv=dnow(); persist(); const z=$('#hl'); if(z) keepPos(()=>{z.innerHTML=homeLists()}); toast('Nouveautés marquées comme lues')},
+  nwok:()=>{S.lv=dnow(); persist(); setHL(); toast('Nouveautés marquées comme lues')},
   selm:()=>selMode(!SELON),
   sa:v=>selAct(v),
   flt:()=>{FOPEN=!FOPEN; const p=$('#fpan'); if(p) p.hidden=!FOPEN; const b=V.querySelector('[data-flt]'); if(b) b.setAttribute('aria-expanded',FOPEN); if(FOPEN) refocus('#f-g')},
@@ -2972,8 +3114,20 @@ function kindApply(o,e){
   }
 }
 function impPos(){for(const id in IMPPOS){const l=S.cl[id], P=IMPPOS[id]; if(l) l.it.sort((a,b)=>(a in P?P[a]:1e9)-(b in P?P[b]:1e9))} IMPPOS={}}
+/* Reprise d'une sauvegarde : on ajoute sans rien perdre (épisodes cochés réunis, dates les plus récentes, revisionnages les plus complets) */
+function bkEp(j){
+  for(const id in (j.ep||{})){const e=S.ep[id]=S.ep[id]||{}; for(const sn in (j.ep[id]||{})) e[sn]=[...new Set([...(e[sn]||[]),...(j.ep[id][sn]||[]).map(Number)])].filter(n=>n>0).sort((a,b)=>a-b)}
+  for(const f of ['wd','wt']) for(const k in (j[f]||{})) if(!(k in S[f])||j[f][k]>S[f][k]) S[f][k]=j[f][k];
+  for(const k in (j.rw||{})) if(Array.isArray(j.rw[k])&&j.rw[k].length>rwc(k)) S.rw[k]=j.rw[k];
+}
+/* Un titre ne reste que dans une seule liste */
+function bkLists(){
+  const n={}; for(const a of ['todo','doing','seen']) S.l[a].forEach(o=>{if(o.type=='tv') n[o.id]=(n[o.id]||0)+1});
+  Object.values(S.l).flat().filter(o=>o.type=='tv'&&n[o.id]>1).forEach(o=>{if(n[o.id]>1){n[o.id]=1; placeTv(o)}});
+  const vm=new Set(S.l.seen.filter(o=>o.type=='movie').map(o=>o.id)); S.l.todo=S.l.todo.filter(o=>o.type!='movie'||!vm.has(o.id));
+}
 function bkImp(j){
-  ['fv','hd','co','ps','vd','mt','sv'].forEach(f=>{if(j[f]&&typeof j[f]=='object') Object.assign(S[f],j[f])});
+  ['fv','hd','co','ps','vd','mt','sv','pa'].forEach(f=>{if(j[f]&&typeof j[f]=='object') Object.assign(S[f],j[f])});
   for(const id in (j.sp||{})){const a=S.sp[id]=S.sp[id]||[]; (j.sp[id]||[]).forEach(n=>{if(!a.includes(+n)) a.push(+n)})}
   for(const id in (j.cl||{})){const x=j.cl[id]; if(!x||!Array.isArray(x.it)) continue; const l=S.cl[id]; if(!l) S.cl[id]={n:String(x.n||'Liste'),it:x.it.slice(),t:+x.t||Date.now()}; else{x.it.forEach(w=>{if(!l.it.includes(w)) l.it.push(w)}); l.t=Date.now()}}
   for(const k in S.mt){const o=S.mt[k]; if(o&&!IT[o.type+o.id]) IT[o.type+o.id]=o}
@@ -3001,11 +3155,12 @@ document.addEventListener('click',e=>{
     const nb=M.querySelector('[data-a="rate"]'); if(nb) nb.focus();
   }
   else if(b.dataset.bk){const k=b.dataset.bk, v=b.dataset.bv; B[k]=v;
-    updateBrowsePills(); load(true)}
+    if(B.sort=='up'&&B.hide=='2'){if(k=='hide') B.sort='popularity.desc'; else B.hide='1'} /* « Vus » et « À venir » s'excluent */
+    updateBrowsePills(); upUI(); load(true)}
   else if(b.dataset.sn||b.dataset.ss||b.dataset.se||b.dataset.ay||b.dataset.an){
     const o=IT[CUR]; if(!o) return;
     const dk=['sn','ss','se','ay','an'].find(x=>b.dataset[x]!==undefined), dv=b.dataset[dk], pe=PEND, back=pe&&(pe.k=='s'?`[data-sn="${pe.sn}"]`:`[data-se="${pe.sn}-${pe.en}"]`);
-    if(dk=='sn') toggleSeason(o,+dv);
+    if(dk=='sn'){askSeason(o,+dv); if(!POP.hidden&&POPK=='cfy') return}
     else if(dk=='ss'){SEL=+dv; renderTi(o)}
     else if(dk=='ay'){
       if(!PEND) return;
@@ -3018,7 +3173,7 @@ document.addEventListener('click',e=>{
     if(nb) nb.focus();
   }
   else if(b.dataset.ft){
-    FT=b.dataset.ft; S.ft=FT; save();
+    FT=b.dataset.ft; S.ft=FT; persist();
     const fx=()=>{const nb=document.querySelector(`.ftbar [data-ft="${FT}"]`); if(nb) nb.focus()};
     if(!SR.hidden){$('#sft').innerHTML=ftBar(); runS($('#sq').value).then(fx)} else applyFT().then(fx);
   }
@@ -3076,7 +3231,7 @@ addEventListener('keydown',e=>{
   const d={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];
   if(d){ if(e.target.tagName=='INPUT'&&d[1]==0) return; e.preventDefault(); nav(d[0],d[1]); return }
   if(tvKey(e)) return;
-  if(e.key=='Escape'||e.keyCode==461||(e.key=='Backspace'&&e.target.tagName!='INPUT')){ if(SELON&&GM.hidden&&POP.hidden&&M.hidden&&SR.hidden){e.preventDefault(); selMode(false); return} if(GM.hidden&&POP.hidden&&M.hidden&&SR.hidden){e.preventDefault(); if(CURT!='home') go('home'); else if(/Web0S|webOS/i.test(navigator.userAgent)) window.close(); return} if(!GM.hidden){e.preventDefault(); GM.hidden=true} else if(!POP.hidden){e.preventDefault(); if(NEWPOP(POPK)) closePop(); else if(POPK=='rate'){hidePop(); const nb=M.querySelector('[data-a="rate"]'); if(nb) nb.focus()} else if(POPK=='reset'){hidePop(); const nb=$('#rstbtn'); if(nb) nb.focus()} else{const o=IT[CUR]; PEND=null; hidePop(); if(o) renderTi(o)}} else if(!M.hidden){e.preventDefault(); if(MST.length>1) mBack(); else close()} else if(!SR.hidden){e.preventDefault(); closeS()} }
+  if(e.key=='Escape'||e.keyCode==461||(e.key=='Backspace'&&e.target.tagName!='INPUT')){ if(SELON&&GM.hidden&&POP.hidden&&M.hidden&&SR.hidden){e.preventDefault(); selMode(false); return} if(GM.hidden&&POP.hidden&&M.hidden&&SR.hidden){e.preventDefault(); if(CURT!='home') go('home'); else if(/Web0S|webOS/i.test(navigator.userAgent)) window.close(); return} if(!GM.hidden){e.preventDefault(); GM.hidden=true} else if(!POP.hidden){e.preventDefault(); if(NEWPOP(POPK)) closePop(); else if(POPK=='rate'){hidePop(); const nb=M.querySelector('[data-a="rate"]'); if(nb) nb.focus()} else if(POPK=='reset'){hidePop(); const nb=$('#rstbtn'); if(nb) nb.focus()} else prevNo()} else if(!M.hidden){e.preventDefault(); if(MST.length>1) mBack(); else close()} else if(!SR.hidden){e.preventDefault(); closeS()} }
 });
 addEventListener('resize',()=>{if(!SR.hidden){SR.style.top=document.querySelector('header').offsetHeight+'px'; SR.style.bottom=$('#bn').offsetHeight+'px'}});
 let DR=null, SUP=false;
@@ -3087,22 +3242,33 @@ document.addEventListener('click',e=>{if(SUP){e.stopPropagation(); e.preventDefa
 M.addEventListener('wheel',e=>{const r=e.target.closest('.srow'); if(r&&r.scrollWidth>r.clientWidth&&Math.abs(e.deltaY)>Math.abs(e.deltaX)){r.scrollLeft+=e.deltaY; e.preventDefault()}},{passive:false});
 (async()=>{
   cleanLists(); showSn();
-  if(S.syncId&&S.key){ V.innerHTML='<p class="msg">Synchronisation\u2026</p>'; await Promise.race([syncNow(),new Promise(r=>setTimeout(r,4000))]) }
+  /* L'appli s'affiche tout de suite ; la synchro se fait derrière et met l'écran à jour si un autre appareil a changé quelque chose */
+  const sy=S.syncId&&S.key?Promise.race([syncNow(),new Promise(r=>setTimeout(r,8000))]):Promise.resolve();
   const g0=go(S.key&&S.svc.length?hashTab():'settings'); if(HS) g0.then(hashAct);
-  migrate().catch(()=>{});
-  svAuto().catch(()=>{SVA=false});
+  sy.then(()=>{migrate().catch(()=>{}); svAuto().catch(()=>{SVA=false})});
 })();
-setInterval(()=>{if(S.syncId&&!document.hidden) syncNow()},20000);
+setInterval(()=>{if(S.syncId&&!document.hidden) syncNow(1)},20000);
 document.addEventListener('visibilitychange',()=>{if(S.syncId&&!document.hidden) syncNow()});
 addEventListener('focus',()=>{if(S.syncId) syncNow()});
 /* Bouton ou geste Retour (Android, navigateur) : ferme la fenêtre ouverte au lieu de quitter l'appli */
 const ovOpen=()=>!POP.hidden||!M.hidden||!SR.hidden||!GM.hidden;
-new MutationObserver(()=>{if(ovOpen()&&!(HIST.state&&HIST.state.ov)) HIST.pushState({ov:1},'')}).observe(document.body,{attributes:true,attributeFilter:['hidden'],subtree:true});
+/* Bouton Retour du téléphone : une entrée d'historique par fenêtre ouverte, ajoutée au moment de l'appui.
+   Ajoutée plus tard (pendant un Retour), Chrome l'ignorerait et quitterait l'appli. ov : nombre de fenêtres que Retour peut encore fermer. */
+const ovN=()=>(GM.hidden?0:1)+(POP.hidden?0:1)+(M.hidden?0:Math.max(1,MST.length))+(SR.hidden?0:1);
+function ovPush(){const n=ovN(); let d=(HIST.state&&HIST.state.ov)||0; while(d<n) HIST.pushState({ov:++d},'')}
+new MutationObserver(ovPush).observe(document.body,{attributes:true,attributeFilter:['hidden'],subtree:true});
+/* Retour sur « Cocher aussi les épisodes précédents ? » = non, et la sélection revient sur l'épisode */
+function prevNo(){
+  const o=IT[CUR], q=PEND; PEND=null; hidePop(); if(o) renderTi(o);
+  const b=q&&M.querySelector(q.k=='s'?`[data-sn="${q.sn}"]`:`[data-se="${q.sn}-${q.en}"]`); if(b) b.focus();
+}
 addEventListener('popstate',()=>{
+  if(!ovOpen()){const d=(HIST.state&&HIST.state.ov)||0; if(d) HIST.go(-d); return} /* fenêtres déjà fermées avec ✕ : on saute leurs entrées */
   if(!GM.hidden) GM.hidden=true;
-  else if(!POP.hidden){if(NEWPOP(POPK)) closePop(); else if(POPK=='rate') hidePop(); else{const o=IT[CUR]; PEND=null; hidePop(); if(o) renderTi(o)}}
+  else if(!POP.hidden){if(NEWPOP(POPK)) closePop(); else if(POPK=='rate') hidePop(); else prevNo()}
   else if(!M.hidden){if(MST.length>1) mBack(); else close()}
   else if(!SR.hidden) closeS();
+  ovPush();
 });
 /* Clic dans le vide autour de la fiche : la ferme */
 M.addEventListener('click',e=>{if(e.target===M) close()});
