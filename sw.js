@@ -1,5 +1,5 @@
-const C='suivi-v42',D='suivi-donnees',I='suivi-images',SHELL=['./','./index.html','./manifest.json','./icon-192.png','./icon-512.png','./icon-maskable-512.png'];
-/* v38 : hors ligne. L'appli (index.html…) : réseau d'abord, mais si le réseau ne répond pas en 3 s, la copie enregistrée s'affiche (et la nouvelle version sera prise la fois suivante).
+const C='suivi-v43',D='suivi-donnees',I='suivi-images',SHELL=['./','./index.html','./manifest.json','./icon-192.png','./icon-512.png','./icon-maskable-512.png'];
+/* v38 : hors ligne. L'appli (index.html…) : réseau d'abord, mais si le réseau ne répond pas en 1,5 s, la copie enregistrée s'affiche (et la nouvelle version sera prise la fois suivante).
    Affiches TMDB (petites tailles w92 à w342) : gardées dans « suivi-images » (600 au plus, les plus anciennes supprimées). Grandes images : cache normal du navigateur.
    Données TMDB : gardées par l'appli elle-même (IndexedDB), pas ici. GitHub : jamais en cache. */
 const IMAX=600, IRE=/^\/t\/p\/(w92|w154|w185|w300|w342)\//;
@@ -12,7 +12,7 @@ self.addEventListener('fetch',e=>{const u=new URL(e.request.url);
  e.respondWith(shell(e.request))});
 function shell(req){return new Promise(res=>{let done=0; const ok=r=>{if(!done&&r){done=1;res(r)}};
  const old=()=>caches.match(req,{ignoreSearch:true}).then(r=>r||(req.mode==='navigate'?caches.match('./index.html'):null));
- const t=setTimeout(()=>old().then(ok),3000);
+ const t=setTimeout(()=>old().then(ok),1500);
  fetch(req).then(r=>{if(r.ok){const c=r.clone();caches.open(C).then(x=>x.put(req,c))} clearTimeout(t); ok(r)})
   .catch(()=>{clearTimeout(t); old().then(r=>{ok(r||Response.error())})})})}
 let trimT=0;
