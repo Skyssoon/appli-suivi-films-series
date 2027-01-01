@@ -9,7 +9,7 @@
 <link rel="icon" type="image/png" href="icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<title>Appli Suivi Film / Séries v45</title>
+<title>Appli Suivi Film / Séries v46</title>
 <style>
 :root{--bg:#0e2230;--sf:#19384a;--tx:#eef4f1;--mu:#9fb7c4;--gold:#ffc857;--mint:#7fd6b0}
 *{box-sizing:border-box}
@@ -728,11 +728,22 @@ html[data-device=tablet][data-orient=port] .hr{padding-left:.4rem;gap:.35rem}
 html[data-device=tablet][data-orient=port] .hr #sn{max-width:5rem;padding:0 .5rem}
 html[data-device=tablet][data-orient=port] .hr #sy{min-width:2.4rem;padding:0 .3rem}
 @media (max-width:800px){html[data-device=tablet][data-orient=port] .hr #sn{display:none}}
+/* v46 : annuler une action */
+#toast.wu{width:max-content}
+#toast button{margin:.15rem 0 .15rem .9rem;min-height:2.6rem;padding:.3rem 1rem;border-radius:var(--r);background:var(--bg);color:var(--tx);border:0;font:inherit;cursor:pointer}
+.unl{max-height:min(60vh,34rem);overflow:auto;margin:.6rem 0;padding:.3rem}
+.unr{display:flex;align-items:center;gap:.8rem;padding:.55rem 0;border-top:1px solid rgba(255,255,255,.12)}
+.unr:first-child{border-top:0}
+.unr>span{flex:1;min-width:0;overflow-wrap:anywhere}
+.unr small{display:block;opacity:.7}
+.unr.off>span{opacity:.55}
+.unr .sbt{flex:none}
+.pbx.unbx{width:min(40rem,92vw);max-width:none}
 </style>
 </head>
 <body>
 <header>
-  <b><img class="hlg" src="icon-192.png" alt="">Appli Suivi Film / Séries <small class="ver">v45</small></b>
+  <b><img class="hlg" src="icon-192.png" alt="">Appli Suivi Film / Séries <small class="ver">v46</small></b>
   <button class="tab ht" data-t="home">Accueil</button>
   <button class="tab ht" data-t="list">Ma liste</button>
   <button class="tab ht" data-t="actors">Acteurs</button>
@@ -742,7 +753,7 @@ html[data-device=tablet][data-orient=port] .hr #sy{min-width:2.4rem;padding:0 .3
   <span class="hr"><span id="sn" class="sy"></span><span id="sy" class="sy"></span>
   <button id="sbtn" class="loupe" aria-label="Rechercher" title="Rechercher"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg></button>
   <button id="gbtn" class="loupe" aria-label="Réglages" title="Abonnements, import et synchronisation"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button></span>
-  <div id="gm" class="gm" hidden><button data-t="settings">Abonnements et réglages</button><button data-t="import">Importer et synchronisation</button></div>
+  <div id="gm" class="gm" hidden><button data-t="settings">Abonnements et réglages</button><button data-t="import">Importer et synchronisation</button><button data-und="l">Annuler une action</button></div>
 </header>
 <nav id="bn"><button class="tab bt" data-t="home">Accueil</button><button class="tab bt" data-t="list">Ma liste</button><button class="tab bt" data-t="actors">Acteurs</button><button class="tab bt" data-t="agenda">Calendrier</button><button class="tab bt" data-t="browse">Catalogue</button><button class="tab bt" data-t="history">Historique</button></nav>
 <main id="view"></main>
@@ -792,7 +803,7 @@ function detect(){
 detect(); addEventListener('resize',detect); addEventListener('orientationchange',detect);
 let _sv=0; const lazySave=()=>{clearTimeout(_sv); _sv=setTimeout(persist,1500)};
 let PFAIL=0; const persist=()=>{try{localStorage.setItem(KEY,JSON.stringify(S)); PFAIL=0}catch(e){if(!PFAIL){PFAIL=1; setTimeout(()=>toast('Enregistrement impossible sur cet appareil (mémoire du navigateur pleine ou bloquée) : exporte ta liste depuis Importer, Sauvegarde'),0)}}};
-const save=()=>{persist(); schedSync()};
+const save=()=>{undoRec(); persist(); undoSave(); schedSync()};
 const IT={}, AV={}; let PROV=null, CUR=null, LAST=null;
 /* Liste simple : chaque service regroupe toutes ses variantes (par ex. « avec publicité »). */
 const SVC={canal:{n:'Canal+',re:/canal/i,c:'#111111',t:'#ffffff',r:'#ffffff'},netflix:{n:'Netflix',re:/netflix/i,c:'#E50914',t:'#ffffff'},prime:{n:'Amazon Prime Video',re:/prime video/i,c:'#00A8E1',t:'#00131c'},disney:{n:'Disney+',re:/disney/i,c:'#113CCF',t:'#ffffff'},hbo:{n:'HBO Max',re:/^(hbo )?max\b/i,c:'#5822B4',t:'#ffffff'},paramount:{n:'Paramount+',re:/paramount/i,c:'#0064FF',t:'#ffffff'},apple:{n:'Apple TV',re:/^apple tv/i,c:'#f5f5f7',t:'#111111'}};
@@ -931,7 +942,7 @@ function epNorm(p,j){
   eps.forEach(e=>{e.abs=e.episode_number; e.episode_number-=off});
   const m=p.split('/'), id=m[2], sn=m[4], n=eps.length, L=S.ep[id]&&S.ep[id][sn]; if(!L||!L.some(x=>x>n)) return;
   const mv=o=>{for(const k of Object.keys(o)){const q=k.split(':'); if(q[0]=='t'+id&&q[1]==sn&&+q[2]>n&&+q[2]-off>=1&&+q[2]-off<=n){const z=epK(id,sn,+q[2]-off); if(!(z in o)) o[z]=o[k]; delete o[k]}}};
-  S.ep[id][sn]=[...new Set(L.map(x=>x>n&&x-off>=1&&x-off<=n?x-off:x))].filter(x=>x<=n).sort((a,b)=>a-b); mv(S.vd); mv(S.rw); save();
+  undoHold(); S.ep[id][sn]=[...new Set(L.map(x=>x>n&&x-off>=1&&x-off<=n?x-off:x))].filter(x=>x<=n).sort((a,b)=>a-b); mv(S.vd); mv(S.rw); undoRef(); save();
 }
 function put(x,t){
   const type=x.media_type||t;
@@ -1200,9 +1211,9 @@ function after(o,t,keepPop){
 let PEND=null; const POP=$('#pop');
 function showPop(){
   const p=PEND; if(!p) return; const n=p.m.length; POPK='prev';
-  const what=p.k=='s'?`Tu as marqué la saison ${p.sn} comme vue.`:`Tu as coché l\u2019épisode ${p.en} de la saison ${p.sn}.`;
+  const what=`Tu as coché l\u2019épisode ${p.en} de la saison ${p.sn}.`;
   POP.hidden=false;
-  POP.innerHTML=`<div class="pbx"><p><b>${what}</b></p><p>Cocher aussi les ${n} épisode${n>1?'s':''} précédent${n>1?'s':''} (saisons précédentes comprises) ?</p><div class="acts"><button data-ay="1">Oui, tout cocher</button><button data-an="1">Non, seulement celui-ci</button></div></div>`;
+  POP.innerHTML=`<div class="pbx"><p><b>${what}</b></p><p>Cocher aussi les ${n} épisode${n>1?'s':''} précédent${n>1?'s':''} de la saison ${p.sn} ?</p><p class="msg">Les autres saisons ne changent pas.</p><div class="acts"><button data-ay="1">${n>1?`Oui, cocher les ${n}`:'Oui, le cocher'}</button><button data-an="1">Non, seulement celui-ci</button></div></div>`;
   POP.querySelector('button').focus();
 }
 let POPK=null;
@@ -1219,13 +1230,10 @@ function showRate(o){
   const g=$('#rpg'), upd=()=>{$('#rpv').textContent=fmtN(+g.value); g.style.setProperty('--p',(g.value*10)+'%')};
   g.oninput=upd; upd(); g.focus();
 }
+/* v46 : épisodes précédents non vus de la même saison seulement, jamais ceux des autres saisons */
 function missing(o,sn,en){
-  const e=S.ep[o.id]||{}, out=[];
-  for(const x of [...TI[o.id].ss].sort((a,b)=>a.n-b.n)){
-    if(x.n>sn) break;
-    const last=x.n<sn?x.a:en-1;
-    for(let k=1;k<=last;k++) if(!(e[x.n]||[]).includes(k)) out.push([x.n,k]);
-  }
+  const a=(S.ep[o.id]||{})[sn]||[], out=[];
+  for(let k=1;k<en;k++) if(!a.includes(k)) out.push([sn,k]);
   return out;
 }
 function toggleEp(o,sn,en){
@@ -1244,7 +1252,7 @@ function toggleSeason(o,sn){
   const x=TI[o.id].ss.find(y=>y.n==sn), e=S.ep[o.id]=S.ep[o.id]||{};
   const was=(e[sn]||[]).slice(), full=was.filter(n=>n<=x.a).length>=x.a;
   e[sn]=full?[]:Array.from({length:x.a},(_,k)=>k+1);
-  if(full){PEND=null; rwDel(`t${o.id}:${sn}`); vdDel(`t${o.id}:${sn}`)} else {const m=missing(o,sn,x.a+1); PEND=m.length?{o,m,sn,k:'s'}:null; e[sn].forEach(n=>{if(!was.includes(n)) S.vd[epK(o.id,sn,n)]=dnow()})}
+  PEND=null; if(full){rwDel(`t${o.id}:${sn}`); vdDel(`t${o.id}:${sn}`)} else {e[sn].forEach(n=>{if(!was.includes(n)) S.vd[epK(o.id,sn,n)]=dnow()})}
   after(o,!full);
 }
 const SD={}; let SEL;
@@ -1258,7 +1266,7 @@ function renderTi(o){
     const w=wn(x), r=x.a?w/x.a:0, img=x.p||o.poster, full=x.a&&w>=x.a;
     return `<div class="sw"><button class="card scx ${SEL==x.n?'sel':''}" data-b="1" data-ss="${x.n}"><div class="pw">${img?`<img src="${IMG}${esc(img)}" alt="">`:'<i></i>'}<div class="pb" style="display:${w?'block':'none'}"><em style="width:${r*100}%"></em></div></div><span>Saison ${x.n}</span><span class="sn">${x.a?`${w}/${x.a} ép.`:'à venir'}</span></button></div>`;
   };
-  box.innerHTML=`<p><b>${i.n} saison${i.n>1?'s':''}</b> · ${i.eps} épisodes · <span class="stt ${cl}">${esc(lab)}</span> <button class="sbt" data-rg="${esc(o.type+o.id)}">Notes des épisodes</button></p><div class="row srow">${i.ss.map(sc).join('')}${spPill(o,i)}</div><div id="sv"></div>`;
+  box.innerHTML=`<p><b>${i.n} saison${i.n>1?'s':''}</b> · ${i.eps} épisodes · <span class="stt ${cl}">${esc(lab)}</span> <button class="sbt" data-rg="${esc(o.type+o.id)}">Notes des épisodes</button>${UND.length?' <button class="sbt" data-und="l">\u21B6 Annuler une action</button>':''}</p><div class="row srow">${i.ss.map(sc).join('')}${spPill(o,i)}</div><div id="sv"></div>`;
   const sr=box.querySelector('.srow'), cs=sr&&sr.querySelector('.scx.sel');
   if(sr){if(box.dataset.c) sr.scrollLeft=sl; else if(cs){box.dataset.c=1; const a=sr.getBoundingClientRect(), b=cs.getBoundingClientRect(); sr.scrollLeft=b.left-a.left-(a.width-b.width)/2}}
   if(SEL!=null) renderSeason(o);
@@ -1726,7 +1734,7 @@ async function migrate(){
   if(S.mig) return;
   const L=S.l.seen.filter(o=>o.type=='tv'&&!S.ep[o.id]);
   await pool(L,async o=>{try{await tvInfo(o); S.ep[o.id]=allEps(o); S.dflt[o.id]=1; syncList(o)}catch(e){}},4);
-  S.mig=1; if(L.length) save(); else persist();
+  S.mig=1; if(L.length){undoRef(); save()} else persist();
 }
 async function imp(files){
   const st=$('#st'); let E=[], own=0, inv=0; const D=[], dg=()=>D.length?'<br>'+D.map(esc).join('<br>'):'';
@@ -1852,7 +1860,7 @@ let SVA=false;
 async function svAuto(){
   if(SVA||!S.key||S.svInv==INV_ID||navigator.onLine===false) return; SVA=true;
   const ok=new Set(), dt=[]; let ko=0;
-  await pool(INV.map(([type,t,y])=>({type,t,y,n:1})),async g=>{const m=await invMatch(g), o=m.x&&put(m.x,g.type); if(m.s=='ok'&&o){if(S.sv[wk(o)]!='s'){S.sv[wk(o)]='s'; remember(o)} ok.add(wk(o))} else if(m.s=='dt'&&o) dt.push([g.t+(g.y?' ('+g.y+')':''),slim(o)]); else if(m.s=='ko') ko++},4);
+  await pool(INV.map(([type,t,y])=>({type,t,y,n:1})),async g=>{const m=await invMatch(g), o=m.x&&put(m.x,g.type); if(m.s=='ok'&&o){if(S.sv[wk(o)]!='s'){S.sv[wk(o)]='s'; UR.sv[wk(o)]='s'; remember(o)} ok.add(wk(o))} else if(m.s=='dt'&&o) dt.push([g.t+(g.y?' ('+g.y+')':''),slim(o)]); else if(m.s=='ko') ko++},4);
   SVA=false; if(!ok.size&&ko==INV.length) return;
   S.svInv=INV_ID; S.svq=dt; save();
   toast(`${plur(ok.size,'titre')} de ton serveur marqué${ok.size>1?'s':''} « Sur mon serveur »`+(dt.length?` \u00b7 ${dt.length} à vérifier dans Mon serveur`:''));
@@ -1874,7 +1882,7 @@ function resetAll(){
   for(const k of ['ep','wd','wt','nt','stop','uf','ad','dflt','rt','tc','rel','er','rw','fv','hd','co','ps','vd','sp','cl','mt','bc','cc','pa','sv']) S[k]={};
   S.svq=[]; S.svInv=''; /* l'inventaire intégré sera remis au prochain lancement */
   for(const o of [IT,TI,SD,AV]) for(const k in o) delete o[k];
-  UP=[]; save();
+  undoClear(); UP=[]; save();
 }
 function imports(){
   V.innerHTML=`<h1>Importer mes titres déjà vus</h1>
@@ -2084,6 +2092,7 @@ function mergeMap(b,a,c,eq=(x,y)=>x===y){
 }
 const mergeAll=(b,a,c)=>({l:mergeMap(b.l,a.l,c.l,(x,y)=>x[0]===y[0]),it:mergeMap(b.it,a.it,c.it,()=>true),ep:mergeSet(b.ep,a.ep,c.ep),wd:mergeMap(b.wd,a.wd,c.wd),wt:mergeMap(b.wt,a.wt,c.wt),nt:mergeMap(b.nt,a.nt,c.nt),stop:mergeMap(b.stop,a.stop,c.stop),uf:mergeMap(b.uf||{},a.uf||{},c.uf||{}),ad:mergeMap(b.ad,a.ad,c.ad),svc:mergeSet(b.svc,a.svc,c.svc),nm:mergeMap(b.nm||{},a.nm||{},c.nm||{}),rw:mergeMap(b.rw||{},a.rw||{},c.rw||{}),fv:mergeMap(b.fv||{},a.fv||{},c.fv||{}),hd:mergeMap(b.hd||{},a.hd||{},c.hd||{}),co:mergeMap(b.co||{},a.co||{},c.co||{}),ps:mergeMap(b.ps||{},a.ps||{},c.ps||{}),vd:mergeMap(b.vd||{},a.vd||{},c.vd||{}),sp:mergeSet(b.sp||new Set(),a.sp||new Set(),c.sp||new Set()),cl:mergeMap(b.cl||{},a.cl||{},c.cl||{},(x,y)=>JSON.stringify(x)===JSON.stringify(y)),mt:mtMerge(b.mt||{},a.mt||{},c.mt||{}),pa:mergeMap(b.pa||{},a.pa||{},c.pa||{}),sv:mergeMap(b.sv||{},a.sv||{},c.sv||{})});
 function applyM(m){
+  undoHold();
   const old=new Map(); Object.values(S.l).flat().forEach(o=>old.set(wk(o),o));
   const L={todo:[],doing:[],seen:[],liked:S.l.liked||[]};
   for(const [k,[n,o]] of Object.entries(m.l)){const it=old.get(k)||o; L[n].push(it); IT[it.type+it.id]=it}
@@ -2097,7 +2106,7 @@ function applyM(m){
     const o=old.get(k)||o0; IT[o.type+o.id]=o; placeTv(o);
     if(!S.tc[o.id]) tvInfo(o).then(()=>{placeTv(o); persist(); liveRefresh()}).catch(()=>{});
   }
-  cleanLists();
+  cleanLists(); undoRef();
 }
 const canon=m=>JSON.stringify(toPayload(m));
 const ghErr=r=>r.status==401?'Jeton GitHub refusé : vérifie qu\u2019il est copié en entier et qu\u2019il a la permission « gist ».':r.status==403?'GitHub a refusé la demande (limite atteinte ou jeton insuffisant).':r.status==404?'Code de synchronisation introuvable (le gist a peut-être été supprimé).':'GitHub : erreur '+r.status;
@@ -2237,7 +2246,7 @@ const relD=d=>{const n=Math.round((Date.parse(dnow())-Date.parse(d))/864e5); ret
 const refocus=s=>{const b=document.querySelector(s); if(b) b.focus()};
 const P185='https://image.tmdb.org/t/p/w185';
 let TT=0;
-function toast(t){let z=$('#toast'); if(!z){z=document.createElement('div'); z.id='toast'; z.setAttribute('role','status'); document.body.appendChild(z)} z.textContent=t; z.style.display='block'; clearTimeout(TT); TT=setTimeout(()=>{z.style.display='none'},3800)}
+function toast(t,u){let z=$('#toast'); if(!z){z=document.createElement('div'); z.id='toast'; z.setAttribute('role','status'); document.body.appendChild(z)} z.textContent=t; const w=u||UNT; UNT=null; z.className=w?'wu':''; if(w) undoBtn(z,w); z.style.display='block'; clearTimeout(TT); TT=setTimeout(()=>{z.style.display='none'},w?8000:3800)}
 
 /* ---------- Fenêtres (popups) génériques ---------- */
 let POPF=null, DQ=null, POPCB=null, CFY=null;
@@ -3075,6 +3084,7 @@ const CX={
   nftest:()=>{nfShow('Test des notifications','Les nouveaux épisodes et les sorties de ta liste s\u2019afficheront ainsi.').then(ok=>{if(!ok) toast('Notification impossible sur cet appareil')})},
   sga:()=>sgaPop(),
   sgt:()=>sgtAdd(),
+  und:v=>{if(!GM.hidden){GM.hidden=true; $('#gbtn').focus()} if(v=='l') undoPop(); else undoDo(v,1)},
 };
 function clickX(b){
   if(SELON&&b.dataset.k&&b.classList.contains('card')&&V.contains(b)){const k=b.dataset.k; if(SELM.has(k)) SELM.delete(k); else SELM.add(k); b.classList.toggle('picked',SELM.has(k)); selBar(); return true}
@@ -3165,6 +3175,124 @@ function bkImp(j){
   for(const id in (j.cl||{})){const x=j.cl[id]; if(!x||!Array.isArray(x.it)) continue; const l=S.cl[id]; if(!l) S.cl[id]={n:String(x.n||'Liste'),it:x.it.slice(),t:+x.t||Date.now()}; else{x.it.forEach(w=>{if(!l.it.includes(w)) l.it.push(w)}); l.t=Date.now()}}
   for(const k in S.mt){const o=S.mt[k]; if(o&&!IT[o.type+o.id]) IT[o.type+o.id]=o}
 }
+/* ---------- v46 : annuler une action ----------
+   À chaque save(), on compare les données synchronisées à la copie UR et on garde seulement ce qui a changé (UND, 50 actions au plus, par appareil, clé « ma-tele.undo »).
+   Annuler remet les anciennes valeurs, sauf celles modifiées depuis par une autre action ou un autre appareil ; l'action garde alors le changement inverse, pour « Rétablir ».
+   Ce qui arrive par la synchro n'est pas une action : undoHold() avant, undoRef() après. */
+const UKEY='ma-tele.undo', UNM=50, UMAP=['vd','rw','wd','wt','nt','stop','uf','ad','fv','hd','co','ps','pa','sv','dflt'];
+var UR=null, UND=[], UNH=[], UNT=null, UNQ=0;
+const uSet={ep:()=>{const o={}; for(const id in S.ep) for(const sn in S.ep[id]) if(S.ep[id][sn].length) o[id+':'+sn]=S.ep[id][sn].slice(); return o},sp:()=>{const o={}; for(const id in S.sp) if((S.sp[id]||[]).length) o[id+':0']=S.sp[id].slice(); return o}};
+const uCp=v=>Array.isArray(v)?v.slice():v, uEq=(a,b)=>a===b||(Array.isArray(a)&&Array.isArray(b)&&a.join()==b.join());
+/* Séries en cours / vues : rangement déduit des épisodes (placeTv), donc pas comparé */
+const uLists=()=>{const o={}; for(const n of ['todo','doing','seen']) for(const x of S.l[n]) if(x.type!='tv'||n=='todo') o[wk(x)]=n; return o};
+const uCl=()=>{const o={}; for(const id in S.cl) if(S.cl[id]) o[id]=JSON.stringify(S.cl[id]); return o};
+function uTake(){const r={ep:uSet.ep(),sp:uSet.sp(),l:uLists(),cl:uCl()}; for(const f of UMAP){const m=r[f]={}; for(const k in S[f]) m[k]=uCp(S[f][k])} return r}
+/* Différences : épisodes [f, 'série:saison', ajoutés, retirés] ; autres champs [f, clé, avant, après] (null = absent) */
+function uDiff(A,B){
+  const D=[];
+  for(const f of ['ep','sp']) for(const k of new Set([...Object.keys(A[f]),...Object.keys(B[f])])){
+    const a=A[f][k]||[], b=B[f][k]||[]; if(uEq(a,b)) continue;
+    const sa=new Set(a), sb=new Set(b), p=b.filter(n=>!sa.has(n)), m=a.filter(n=>!sb.has(n)); if(p.length||m.length) D.push([f,k,p,m]);
+  }
+  for(const f of ['l','cl'].concat(UMAP)){const a=A[f], b=B[f];
+    for(const k in a) if(!(k in b)) D.push([f,k,a[k],null]); else if(!uEq(a[k],b[k])) D.push([f,k,a[k],b[k]]);
+    for(const k in b) if(!(k in a)) D.push([f,k,null,b[k]]);
+  }
+  return D;
+}
+function undoRef(){UR=uTake()}
+function undoHold(){if(!UR) return; const n=uTake(); UNH=UNH.concat(uDiff(UR,n)); UR=n}
+function undoRec(){
+  if(!UR) return; undoHold(); const d=UNH; UNH=[];
+  if(!d.some(x=>x[0]!='wt'&&x[0]!='ad')) return;
+  const e={i:Date.now().toString(36)+(++UNQ),t:Date.now(),d,o:{}}, K=new Set();
+  for(const [f,k] of d){if(f=='ep'||f=='sp') K.add('t'+k.split(':')[0]); else if(f=='dflt') K.add('t'+k); else if(f=='vd'||f=='rw') K.add(k.split(':')[0]); else if(f!='cl'&&f!='pa') K.add(k)}
+  K.forEach(k=>{const o=keyO(k)||Object.values(S.l).flat().find(x=>wk(x)==k); if(o) e.o[k]=slim(o)});
+  e.q=d.filter(x=>x[0]=='l'&&x[1][0]=='t'&&x[2]=='todo').map(x=>x[1]); e.n=uName(e); UND.unshift(e); UND.length=Math.min(UND.length,UNM);
+  UNT=e; setTimeout(()=>{if(UNT==e) toast(e.n)},0);
+}
+/* Enregistré à part, sans jamais gêner les données principales ; une très grosse action (import) reste annulable tant que l'appli est ouverte */
+function undoSave(){
+  const L=[]; let n=0; for(const e of UND){const s=JSON.stringify(e); if(s.length>15e4) continue; if((n+=s.length)>3e5) break; L.push(s)}
+  try{if(L.length) localStorage.setItem(UKEY,'['+L.join(',')+']'); else localStorage.removeItem(UKEY)}catch(x){try{localStorage.removeItem(UKEY)}catch(y){}}
+}
+function undoLoad(){try{const L=JSON.parse(localStorage.getItem(UKEY)||'[]'); if(Array.isArray(L)) UND=L.filter(e=>e&&e.i&&Array.isArray(e.d)&&e.o)}catch(x){}}
+function undoClear(){UND=[]; UNH=[]; UNT=null; undoRef()}
+function uName(e){
+  const D=e.d, by=f=>D.filter(x=>x[0]==f), has=f=>D.some(x=>x[0]==f), K=Object.keys(e.o), ti=K.length==1?e.o[K[0]].title:K.length?plur(K.length,'titre'):'';
+  const w=(s)=>ti?ti+' : '+s:s.charAt(0).toUpperCase()+s.slice(1), io=(f,a,b,c)=>{const L=by(f); return L.every(x=>x[3]!=null&&x[2]==null)?a:L.every(x=>x[3]==null)?b:c};
+  const E=by('ep'), P=E.reduce((n,x)=>n+x[2].length,0), R=E.reduce((n,x)=>n+x[3].length,0);
+  if(P+R){
+    const one=P+R==1, sn=[...new Set(E.map(x=>x[1].split(':')[1]))], z=P&&R?'modifié':P?'coché':'décoché';
+    if(one){const x=E[0]; return w(`S${sn[0]}.E${(x[2][0]||x[3][0])} ${z}`)}
+    return w(`${plur(P+R,'épisode')} ${z}s`+(K.length==1?(sn.length==1?` (saison ${sn[0]})`:` (${sn.length} saisons)`):''));
+  }
+  const V=by('l').filter(x=>x[2]=='seen'||x[3]=='seen'), pl=K.length>1?'s':'';
+  if(V.length) return w(V.every(x=>x[3]=='seen')?'vu'+pl:V.every(x=>x[2]=='seen')?'plus vu'+pl:'visionnages modifiés');
+  if(has('sp')) return w(io('sp','','','')+(by('sp').every(x=>x[2].length)?'épisodes spéciaux cochés':'épisodes spéciaux décochés'));
+  if(has('rw')) return w(by('rw').every(x=>(x[3]||[]).length>(x[2]||[]).length)?'revisionnage ajouté':by('rw').every(x=>(x[3]||[]).length<(x[2]||[]).length)?'revisionnage retiré':'date de visionnage modifiée');
+  if(has('nt')){const x=by('nt')[0]; return w(x[3]==null?'note retirée':'noté '+fmtN(x[3])+'/10')}
+  if(has('fv')) return w(io('fv','ajouté aux favoris','retiré des favoris','favoris modifiés'));
+  if(has('hd')) return w(io('hd','masqué','affiché à nouveau','masqués modifiés'));
+  if(has('co')) return w(io('co','ajouté à la collection','retiré de la collection','collection modifiée'));
+  if(has('sv')) return w(by('sv').every(x=>x[3]==null)?'retiré du serveur perso':by('sv').every(x=>x[3]=='w')?'à télécharger':'sur ton serveur perso');
+  if(has('cl')){const x=by('cl')[0]; let n=''; try{n=JSON.parse(x[3]||x[2]).n}catch(y){} return `Liste « ${n} » : `+(x[2]==null?'créée':x[3]==null?'supprimée':'modifiée')}
+  if(has('pa')){const x=by('pa')[0]; return String(x[3]||x[2]).split('|')[0]+' : '+(x[3]==null?'retiré des acteurs favoris':'ajouté aux acteurs favoris')}
+  if(has('stop')) return w(io('stop','suivi arrêté','suivi repris','suivi modifié'));
+  if(has('uf')) return w(io('uf','retiré de ma liste','remis dans ma liste','suivi modifié'));
+  if(has('l')) return w(io('l','ajouté à « À regarder »','retiré de « À regarder »','listes modifiées'));
+  if(has('ps')) return w('affiche modifiée');
+  if(has('dflt')) return w('vérifiée');
+  return w('date de visionnage modifiée');
+}
+function undoBtn(z,e){
+  if(isTV()){if(!e.x) z.textContent+=' \u00b7 touche verte : annuler'; return}
+  const b=document.createElement('button'); b.dataset.und=e.i; b.textContent=e.x?'Rétablir':'Annuler'; z.appendChild(b);
+}
+/* Dernière action pas encore annulée (touche verte, Ctrl+Z) */
+function undoLast(){
+  if(!POP.hidden&&!['prev','und','vw','ep','sdt','cl'].includes(POPK)) return;
+  const e=UND.find(x=>!x.x); if(e) undoDo(e.i); else toast('Rien à annuler');
+}
+function undoDo(i){
+  const e=UND.find(x=>x.i==i); if(!e) return; if(POPK=='prev') prevNo();
+  undoHold(); if(UNH.length) undoRec(); const A=UR, T=new Set(), ae=document.activeElement, fq=!M.hidden&&M.contains(ae)?tcSel(ae):'';
+  for(const k in e.o){const o=e.o[k]; if(!IT[o.type+o.id]) IT[o.type+o.id]=o}
+  for(const [f,k,b,a] of e.d){
+    if(f=='ep'||f=='sp'){
+      const [id,sn]=k.split(':'), z=f=='ep'?(S.ep[id]=S.ep[id]||{}):S.sp, q=f=='ep'?sn:id, L=new Set(z[q]||[]);
+      b.forEach(n=>{if(L.delete(n)){const v=epK(id,sn,n); delete S.vd[v]; delete S.rw[v]}}); a.forEach(n=>L.add(n));
+      z[q]=[...L].sort((x,y)=>x-y); if(f=='sp'&&!z[q].length) delete S.sp[id]; if(f=='ep') T.add('t'+id);
+    }else if(f=='l'){
+      const o=keyO(k); if(!o||(A.l[k]||null)!==a) continue;
+      for(const n of ['todo','doing','seen']) S.l[n]=S.l[n].filter(x=>wk(x)!=k); if(b) S.l[b].push(o); if(o.type=='tv') T.add(k); else if(b!='seen'){delete S.vd[k]; delete S.rw[k]}
+    }
+  }
+  for(const [f,k,b,a] of e.d){
+    if(f=='ep'||f=='sp'||f=='l') continue;
+    const c=A[f][k]===undefined?null:A[f][k]; if(!uEq(c,a)) continue;
+    if((f=='vd'||f=='rw')&&b!=null&&!epOn(k)) continue;
+    if(b==null) delete S[f][k]; else S[f][k]=f=='cl'?JSON.parse(b):uCp(b);
+    if(b!=null&&e.o[k]&&!S.mt[k]) S.mt[k]=e.o[k];
+  }
+  T.forEach(k=>{const o=keyO(k); if(!o) return; placeTv(o); if(!hasEp(o)){if(e.q&&!S.l.todo.some(x=>wk(x)==k)&&UND.some(x=>(x.q||[]).includes(k))) S.l.todo.push(o)} else if(!S.tc[o.id]) tvInfo(o).then(()=>{placeTv(o); persist(); liveRefresh()}).catch(()=>{})});
+  cleanLists();
+  const n=uTake(), d=uDiff(A,n); UR=n;
+  if(!d.length){UND=UND.filter(x=>x!==e); undoSave(); toast('Déjà modifié depuis : rien à annuler')}
+  else{e.d=d; e.x=!e.x; save(); toast((e.x?'Annulé : ':'Rétabli : ')+e.n,e)}
+  const o=IT[CUR]; if(!M.hidden){if(PERS&&!CUR) renderP(); else if(o){if(o.type=='tv') renderTi(o); mark()}}
+  if(CURT=='actors'&&d.some(x=>x[0]=='pa')) actors(true);
+  if(POPK=='sdt') closePop(); else if(POPK=='cl') clPop(LPK); else if($('#vwb')) vwBox(VWK,VWC); /* fenêtre ouverte : remise à jour */
+  svBadge(Object.values(e.o).map(x=>IT[x.type+x.id])); refreshBars(); liveRefresh(); if(POPK=='und') undoPop(e.i);
+  if(fq&&POP.hidden&&!M.contains(document.activeElement)){const g=M.querySelector(fq); if(g) g.focus()}
+}
+const uWhen=t=>{const d=new Date(t), j=d.toLocaleDateString('fr-CA'), h=d.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'}); return (j==dnow()?'Aujourd’hui':j==dAdd(dnow(),-1)?'Hier':fmtD(j))+' à '+h};
+function undoPop(i){
+  const sc=(POPK=='und'&&POP.querySelector('.unl')||{}).scrollTop||0;
+  openPop('und',`<div class="pbx unbx"><p><b>Annuler une action</b></p>${UND.length?`<p class="msg">${UND.length>1?`Tes ${UND.length} dernières actions sur cet appareil. Chacune s’annule séparément.`:'Ta dernière action sur cet appareil.'}${isTV()?' Touche verte : annuler la dernière.':document.documentElement.dataset.input=='mouse'?' Ctrl+Z : annuler la dernière.':''}</p><div class="unl">${UND.map(e=>`<div class="unr${e.x?' off':''}"><span>${esc(e.n)}<small>${e.x?'Annulée \u00b7 ':''}${uWhen(e.t)}</small></span><button class="sbt" data-und="${e.i}">${e.x?'Rétablir':'Annuler'}</button></div>`).join('')}</div>`:'<p class="msg">Rien à annuler pour l’instant.</p>'}<div class="acts"><button data-pcl="1">Fermer</button></div></div>`,i?`[data-und="${i}"]`:'[data-und]');
+  const z=POP.querySelector('.unl'); if(z&&i) z.scrollTop=sc;
+}
+undoRef(); undoLoad();
 /* ---------- Clics et télécommande ---------- */
 document.addEventListener('click',e=>{
   if(!GM.hidden&&!e.target.closest('#gm,#gbtn')) GM.hidden=true;
@@ -3192,7 +3320,7 @@ document.addEventListener('click',e=>{
     updateBrowsePills(); upUI(); load(true)}
   else if(b.dataset.sn||b.dataset.ss||b.dataset.se||b.dataset.ay||b.dataset.an){
     const o=IT[CUR]; if(!o) return;
-    const dk=['sn','ss','se','ay','an'].find(x=>b.dataset[x]!==undefined), dv=b.dataset[dk], pe=PEND, back=pe&&(pe.k=='s'?`[data-sn="${pe.sn}"]`:`[data-se="${pe.sn}-${pe.en}"]`);
+    const dk=['sn','ss','se','ay','an'].find(x=>b.dataset[x]!==undefined), dv=b.dataset[dk], pe=PEND, back=pe&&`[data-se="${pe.sn}-${pe.en}"]`;
     if(dk=='sn'){askSeason(o,+dv); if(!POP.hidden&&POPK=='cfy') return}
     else if(dk=='ss'){SEL=+dv; renderTi(o)}
     else if(dk=='ay'){
@@ -3242,6 +3370,7 @@ const TABS=['home','list','actors','agenda','browse','history'];
 function tvKey(e){
   const k=e.keyCode;
   if(k==405){const ae=document.activeElement; if(ae&&ae.classList&&ae.classList.contains('card')) return false; e.preventDefault(); diag(); return true}
+  if(k==404){e.preventDefault(); undoLast(); return true}
   if(k==403||k==406){ if(!M.hidden||!POP.hidden) return false; e.preventDefault(); const i=TABS.indexOf(CURT), n=TABS.length; go(TABS[((i<0?0:i)+(k==406?1:-1)+n)%n]); return true }
   if(k==33||k==34){ if(e.target.tagName=='INPUT') return false; e.preventDefault(); const z=!M.hidden?M:document.scrollingElement; z.scrollBy({top:(k==34?1:-1)*innerHeight*.8,behavior:'smooth'}); return true }
   return false;
@@ -3264,6 +3393,7 @@ addEventListener('keydown',e=>{
   const d={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];
   if(d){ if(e.target.tagName=='INPUT'&&d[1]==0) return; e.preventDefault(); nav(d[0],d[1]); return }
   if(tvKey(e)) return;
+  if((e.ctrlKey||e.metaKey)&&!e.shiftKey&&!e.altKey&&(e.key=='z'||e.key=='Z')&&!/^(INPUT|TEXTAREA)$/.test(e.target.tagName)){e.preventDefault(); undoLast(); return}
   if(e.key=='Escape'||e.keyCode==461||(e.key=='Backspace'&&e.target.tagName!='INPUT')){ if(SELON&&GM.hidden&&POP.hidden&&M.hidden&&SR.hidden){e.preventDefault(); selMode(false); return} if(GM.hidden&&POP.hidden&&M.hidden&&SR.hidden){e.preventDefault(); if(CURT!='home') go('home'); else if(/Web0S|webOS/i.test(navigator.userAgent)) window.close(); return} if(!GM.hidden){e.preventDefault(); GM.hidden=true} else if(!POP.hidden){e.preventDefault(); if(NEWPOP(POPK)) closePop(); else if(POPK=='rate'){hidePop(); const nb=M.querySelector('[data-a="rate"]'); if(nb) nb.focus()} else if(POPK=='reset'){hidePop(); const nb=$('#rstbtn'); if(nb) nb.focus()} else prevNo()} else if(!M.hidden){e.preventDefault(); if(MST.length>1) mBack(); else close()} else if(!SR.hidden){e.preventDefault(); closeS()} }
 });
 addEventListener('resize',()=>{if(!SR.hidden){SR.style.top=document.querySelector('header').offsetHeight+'px'; SR.style.bottom=$('#bn').offsetHeight+'px'}});
@@ -3293,7 +3423,7 @@ new MutationObserver(ovPush).observe(document.body,{attributes:true,attributeFil
 /* Retour sur « Cocher aussi les épisodes précédents ? » = non, et la sélection revient sur l'épisode */
 function prevNo(){
   const o=IT[CUR], q=PEND; PEND=null; hidePop(); if(o) renderTi(o);
-  const b=q&&M.querySelector(q.k=='s'?`[data-sn="${q.sn}"]`:`[data-se="${q.sn}-${q.en}"]`); if(b) b.focus();
+  const b=q&&M.querySelector(`[data-se="${q.sn}-${q.en}"]`); if(b) b.focus();
 }
 addEventListener('popstate',()=>{
   if(!ovOpen()){const d=(HIST.state&&HIST.state.ov)||0; if(d) HIST.go(-d); return} /* fenêtres déjà fermées avec ✕ : on saute leurs entrées */
